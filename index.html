@@ -255,7 +255,6 @@
 <body>
 
 <div class="container">
-    <!-- Top Language Toggle -->
     <div class="top-bar">
         <strong style="font-size:15px;" data-i18n="appTitle">पीके एंटरप्राइजेज सुधा मिल्क डिस्ट्रीब्यूटर</strong>
         <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">English</button>
@@ -311,7 +310,7 @@
                 </div>
                 <div class="summary-row summary-total">
                     <span data-i18n="netBalanceLabel">कुल नेट बैलेंस (आज सहित):</span>
-                    <span id="netBalanceDisplay">₹0.00</span>
+                    <span id="netBalanceDisplay">₹0.00</strong>
                 </div>
             </div>
 
@@ -336,7 +335,6 @@
             <p id="orderStatus" style="text-align:center; font-weight:bold; color:green; margin-top:8px;"></p>
         </div>
 
-        <!-- HISTORY VIEW -->
         <div id="historyView" class="hidden">
             <div class="top-bar">
                 <h3 style="margin:0;" data-i18n="historyHeading">ऑर्डर और पेमेंट हिस्ट्री</h3>
@@ -358,7 +356,6 @@
             </div>
         </div>
 
-        <!-- INLINE CHANGE PASSWORD SECTION (Default closed) -->
         <div id="changePassSection" class="pass-card hidden" style="display:none;">
             <h3 style="margin-bottom:8px;">Change Password</h3>
             <label>Current Password:</label>
@@ -372,7 +369,6 @@
             </div>
         </div>
 
-        <!-- Admin Rates & Milk Table View -->
         <div id="adminRatesView">
             <div class="top-bar">
                 <h3 style="margin:0;">Milk Types & Rates</h3>
@@ -397,7 +393,6 @@
             <p id="rateStatus" style="text-align:center; font-weight:bold; color:green; margin-top:8px;"></p>
         </div>
 
-        <!-- Admin View Orders View -->
         <div id="adminOrdersView" class="hidden">
             <div class="top-bar">
                 <h3 style="margin:0;">All Orders (Date Filter)</h3>
@@ -572,7 +567,6 @@
         });
         container.innerHTML = html;
     }
-    renderMilkList();
 
     window.onOrderContextChange = () => {
         renderMilkList();
@@ -610,17 +604,18 @@
         document.getElementById('netBalanceDisplay').innerHTML = formatBalance(netTotal);
     };
 
+    // Load and persist rates
     function loadRatesAndHistory() {
         onValue(ref(db, 'milkConfig'), snapshot => {
             if (snapshot.exists()) {
                 const cfg = snapshot.val();
                 if (Array.isArray(cfg.types) && cfg.types.length > 0) milkTypes = cfg.types;
                 else milkTypes = [...defaultMilkTypes];
+                
                 if (cfg.rates) milkRates = cfg.rates;
             } else {
                 milkTypes = [...defaultMilkTypes];
                 milkRates = { "Cow Milk": 0, "Buffalo Milk": 0, "Toned Milk": 0, "Goat Milk": 0, "Paneer Milk": 0 };
-                set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates });
             }
             renderMilkList();
             renderAdminMilkTable();
@@ -829,7 +824,7 @@
             return `
                 <div class="history-card">
                     <div class="history-header">
-                        <span>📅 ${o.orderDate} (${o.shift})</span>
+                        <span>📅 ${o.orderDate} (${o.shift || 'General'})</span>
                         <span>${o.email || ''}</span>
                     </div>
                     <div><strong>Items:</strong> ${itemsText}</div>
@@ -839,6 +834,7 @@
         }).join('');
     }
 
+    // Export with shift
     window.downloadHistoryExcelDump = () => {
         const sorted = [...allOrdersList].sort((a, b) => (a.orderDate || '').localeCompare(b.orderDate || ''));
         const headers = ["Order Date", "Shift", "Customer Email", "Items", "Payable Amount", "Submitted Amount", "Submitting Date", "Payment Mode"];
@@ -904,6 +900,7 @@
         }
     };
 
+    // Submit Order with explicit shift
     window.submitOrder = () => {
         const user = auth.currentUser;
         if (!user) return;
@@ -923,7 +920,7 @@
 
         const submittingAmount = parseFloat(document.getElementById('submittingAmount').value) || 0;
         if (!hasItems && submittingAmount <= 0) {
-            alert(currentLang === 'hi' ? "कृपया कम से कम एक दूध की मात्रा या जमा राशि दर्ज करें।" : "Please enter at least one milk quantity or submitting amount.");
+            alert(currentLang === 'hi' ? "कृपया कम से कम एक दूध की मात्रा या जमा राशि दर्ज करें。" : "Please enter at least one milk quantity or submitting amount.");
             return;
         }
 
