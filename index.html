@@ -1,249 +1,445 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Milk Distributor App</title>
-  <style>
-    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 16px; }
-    .box { border: 1px solid #ccc; padding: 16px; border-radius: 8px; margin-bottom: 20px; }
-    input, select, button { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
-    button { background: #007bff; color: #fff; border: none; cursor: pointer; border-radius: 4px; }
-    button.admin { background: #28a745; }
-    button.secondary { background: #6c757d; }
-    .btn-row { display: flex; gap: 10px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
-    .msg { color: #b00020; font-size: 14px; min-height: 20px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milk Distributor App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 15px;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h2, h3 {
+            margin-top: 0;
+            color: #222;
+        }
+        .header-bar {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .btn-logout {
+            width: 100%;
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        input[type="date"], input[type="number"], input[type="email"], input[type="password"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        .shift-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        .shift-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border: 2px solid #007bff;
+            background: #fff;
+            color: #007bff;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .shift-btn.active {
+            background: #007bff;
+            color: #fff;
+        }
+        .milk-list {
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .milk-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            background: #fafafa;
+        }
+        .milk-row:last-child {
+            border-bottom: none;
+        }
+        .milk-name {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .milk-rate {
+            font-size: 12px;
+            color: #666;
+            display: block;
+        }
+        .milk-qty-input {
+            width: 90px !important;
+            text-align: center;
+            padding: 8px !important;
+        }
+        .row-2col {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        .col {
+            flex: 1;
+        }
+        .payable-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f5e9;
+            border-left: 4px solid #28a745;
+            font-size: 18px;
+            font-weight: bold;
+            color: #155724;
+            border-radius: 4px;
+        }
+        .btn-submit {
+            width: 100%;
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .btn-submit:hover {
+            background: #0056b3;
+        }
+        .btn-green {
+            background: #28a745;
+        }
+        .btn-dark {
+            background: #607d8b;
+        }
+        .hidden {
+            display: none;
+        }
+        .error-msg {
+            color: red;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+    </style>
 </head>
 <body>
 
-  <div id="authBox" class="box">
-    <h3>Login / Register</h3>
-    <input id="email" type="email" placeholder="Email" />
-    <input id="password" type="password" placeholder="Password" />
-    <div id="authMsg" class="msg"></div>
-
-    <div class="btn-row">
-      <button type="button" onclick="loginUser()">User Login</button>
-      <button type="button" class="admin" onclick="loginAdmin()">Admin Login</button>
-    </div>
-    <button type="button" class="secondary" onclick="signup()">Sign Up (New Customer)</button>
-  </div>
-
-  <div id="appBox" class="box" style="display:none;">
-    <p>User: <strong id="userEmail"></strong> | <button type="button" onclick="logout()">Logout</button></p>
-    <hr/>
-
-    <div id="adminSection" style="display:none;">
-      <h4>Admin: Update Rates</h4>
-      <select id="mType">
-        <option value="cowMilk">Cow Milk</option>
-        <option value="buffaloMilk">Buffalo Milk</option>
-        <option value="tonedMilk">Toned Milk</option>
-        <option value="goatMilk">Goat Milk</option>
-        <option value="paneerMilk">Paneer Milk</option>
-      </select>
-      <input id="newRate" type="number" placeholder="New Rate (₹)" />
-      <button type="button" class="admin" onclick="updateRate()">Update Rate</button>
-
-      <h4>All Orders (CSV Export Ready)</h4>
-      <button type="button" onclick="exportCSV()">Download CSV Report</button>
-      <div id="ordersTableArea" style="overflow-x:auto;"></div>
+<div class="container">
+    <div id="authSection">
+        <h2>Login / Register</h2>
+        <input type="email" id="authEmail" placeholder="Email">
+        <input type="password" id="authPassword" placeholder="Password" style="margin-top:10px;">
+        <div id="authError" class="error-msg"></div>
+        <p style="font-size:13px; color:#555;">Admin Login केवल admin@distributor.com के लिए है।</p>
+        <div class="row-2col">
+            <button class="btn-submit" onclick="loginUser(false)">User Login</button>
+            <button class="btn-submit btn-green" onclick="loginUser(true)">Admin Login</button>
+        </div>
+        <button class="btn-submit btn-dark" onclick="signupUser()">Sign Up (New Customer)</button>
     </div>
 
-    <div id="userSection">
-      <h4>Customer: Place Order</h4>
-      <label>Select Date:</label>
-      <input id="orderDate" type="date" />
-      <label>Shift:</label>
-      <select id="shift">
-        <option value="Morning">Morning</option>
-        <option value="Evening">Evening</option>
-      </select>
-      <label>Milk Type:</label>
-      <select id="userMilk" onchange="calcAmount()">
-        <option value="cowMilk">Cow Milk</option>
-        <option value="buffaloMilk">Buffalo Milk</option>
-        <option value="tonedMilk">Toned Milk</option>
-        <option value="goatMilk">Goat Milk</option>
-        <option value="paneerMilk">Paneer Milk</option>
-      </select>
-      <label>Quantity (Liters):</label>
-      <input id="qty" type="number" value="1" min="1" oninput="calcAmount()" />
-      <p>Payable Amount: ₹<span id="payable">0</span></p>
+    <div id="customerSection" class="hidden">
+        <div class="header-bar">
+            <strong>User:</strong> <span id="userEmailDisplay"></span>
+            <button class="btn-logout" onclick="logoutUser()">Logout</button>
+        </div>
 
-      <label>Payment Mode:</label>
-      <select id="payMode">
-        <option value="Online">Online</option>
-        <option value="Offline">Offline</option>
-      </select>
-      <button type="button" onclick="placeOrder()">Submit Order</button>
+        <h3>Customer: Place Order</h3>
+
+        <label for="orderDate">Select Date:</label>
+        <input type="date" id="orderDate">
+
+        <label>Shift:</label>
+        <div class="shift-container">
+            <button type="button" id="btnMorning" class="shift-btn active" onclick="selectShift('Morning')">Morning Shift</button>
+            <button type="button" id="btnEvening" class="shift-btn" onclick="selectShift('Evening')">Evening Shift</button>
+        </div>
+
+        <label>Milk Type & Quantity (Liters):</label>
+        <div class="milk-list" id="milkListContainer"></div>
+
+        <div class="payable-box">
+            Payable Amount: ₹<span id="payableAmount">0</span>
+        </div>
+
+        <div class="row-2col">
+            <div class="col">
+                <label for="submittingAmount">Submitting Amount (₹):</label>
+                <input type="number" id="submittingAmount" placeholder="0" step="any" min="0">
+            </div>
+            <div class="col">
+                <label for="submittingDate">Submitting Date:</label>
+                <input type="date" id="submittingDate">
+            </div>
+        </div>
+
+        <label for="paymentMode">Payment Mode:</label>
+        <select id="paymentMode">
+            <option value="Online">Online</option>
+            <option value="Offline">Offline (Cash)</option>
+        </select>
+
+        <button class="btn-submit" onclick="submitOrder()">Submit Order</button>
+        <p id="orderStatus" style="text-align:center; font-weight:bold; color:green; margin-top:10px;"></p>
     </div>
-  </div>
 
-  <script type="module">
+    <div id="adminSection" class="hidden">
+        <div class="header-bar">
+            <strong>Admin:</strong> <span id="adminEmailDisplay"></span>
+            <button class="btn-logout" onclick="logoutUser()">Logout</button>
+        </div>
+        <h3>Admin: Set Milk Rates (₹ per Liter)</h3>
+        <div id="adminRatesContainer"></div>
+        <button class="btn-submit btn-green" onclick="saveRates()">Save Rates</button>
+        <p id="rateStatus" style="text-align:center; font-weight:bold; color:green; margin-top:10px;"></p>
+    </div>
+</div>
+
+<script type="module">
+    // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, updateDoc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
+    // Your web app's Firebase configuration
     const firebaseConfig = {
-      apiKey: "AIzaSyAp4LFUf2lnA_9I_6Sb6EF5deNvwGR3_8Q",
-      authDomain: "milk-distributer.firebaseapp.com",
-      projectId: "milk-distributer",
-      storageBucket: "milk-distributer.firebasestorage.app",
-      messagingSenderId: "271053448108",
-      appId: "1:271053448108:web:26d6220cd8369618ac1009",
-      measurementId: "G-V4SC6L1YR2"
+        apiKey: "AIzaSyAp4LFUf2lnA_9I_6Sb6EF5deNvwGR3_8Q",
+        authDomain: "milk-distributer.firebaseapp.com",
+        projectId: "milk-distributer",
+        storageBucket: "milk-distributer.firebasestorage.app",
+        messagingSenderId: "271053448108",
+        appId: "1:271053448108:web:26d6220cd8369618ac1009",
+        measurementId: "G-V4SC6L1YR2"
     };
 
+    // Initialize Firebase
     const app = initializeApp(firebaseConfig);
-    try { getAnalytics(app); } catch (e) {}
+    const analytics = getAnalytics(app);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    const db = getDatabase(app);
 
-    const ADMIN_EMAIL = "admin@distributor.com";
-    let rates = {};
-    let allOrders = [];
+    const milkTypes = ["Cow Milk", "Buffalo Milk", "Toned Milk", "Goat Milk", "Paneer Milk"];
+    let milkRates = {
+        "Cow Milk": 0,
+        "Buffalo Milk": 0,
+        "Toned Milk": 0,
+        "Goat Milk": 0,
+        "Paneer Milk": 0
+    };
+    let selectedShift = "Morning";
 
-    function setMsg(text) {
-      document.getElementById("authMsg").textContent = text || "";
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('orderDate').value = today;
+    document.getElementById('submittingDate').value = today;
+
+    function selectShift(shift) {
+        selectedShift = shift;
+        document.getElementById('btnMorning').classList.toggle('active', shift === 'Morning');
+        document.getElementById('btnEvening').classList.toggle('active', shift === 'Evening');
     }
 
-    async function loadRates() {
-      try {
-        const snap = await getDoc(doc(db, "settings", "milkRates"));
-        if (snap.exists()) rates = snap.data();
-      } catch (e) {
-        console.warn("Rates load error:", e);
-      }
-      calcAmount();
+    function renderMilkList() {
+        const container = document.getElementById('milkListContainer');
+        container.innerHTML = '';
+        milkTypes.forEach(type => {
+            const safeId = type.replace(/\s+/g, '_');
+            const rate = milkRates[type] || 0;
+            container.innerHTML += `
+                <div class="milk-row">
+                    <div>
+                        <span class="milk-name">${type}</span>
+                        <span class="milk-rate">₹${rate} / L</span>
+                    </div>
+                    <input type="number" id="qty_${safeId}" class="milk-qty-input"
+                           placeholder="0.0" step="any" min="0" oninput="calculateTotal()">
+                </div>
+            `;
+        });
     }
-    loadRates();
 
-    window.calcAmount = () => {
-      const type = document.getElementById("userMilk").value;
-      const qty = parseFloat(document.getElementById("qty").value) || 1;
-      const currentRate = rates[type] || 0;
-      document.getElementById("payable").textContent = currentRate * qty;
-    };
+    function calculateTotal() {
+        let total = 0;
+        milkTypes.forEach(type => {
+            const safeId = type.replace(/\s+/g, '_');
+            const qty = parseFloat(document.getElementById(`qty_${safeId}`).value) || 0;
+            const rate = parseFloat(milkRates[type]) || 0;
+            total += qty * rate;
+        });
+        document.getElementById('payableAmount').innerText = total.toFixed(2);
+    }
 
-    window.signup = async () => {
-      setMsg("");
-      const emailVal = document.getElementById("email").value.trim();
-      const passVal = document.getElementById("password").value;
-      try {
-        await createUserWithEmailAndPassword(auth, emailVal, passVal);
-      } catch (e) {
-        setMsg(e.message);
-      }
-    };
+    function loadRates() {
+        onValue(ref(db, 'milkRates'), snapshot => {
+            if (snapshot.exists()) {
+                milkRates = snapshot.val();
+            }
+            renderMilkList();
+            renderAdminRates();
+            calculateTotal();
+        });
+    }
 
-    window.loginUser = async () => {
-      setMsg("");
-      const emailVal = document.getElementById("email").value.trim();
-      const passVal = document.getElementById("password").value;
-      try {
-        const cred = await signInWithEmailAndPassword(auth, emailVal, passVal);
-        if (cred.user.email === ADMIN_EMAIL) {
-          setMsg("यह Admin ID है। कृपया Admin Login बटन इस्तेमाल करें।");
+    function renderAdminRates() {
+        const container = document.getElementById('adminRatesContainer');
+        container.innerHTML = '';
+        milkTypes.forEach(type => {
+            const safeId = type.replace(/\s+/g, '_');
+            const rate = milkRates[type] || 0;
+            container.innerHTML += `
+                <label>${type} Rate (₹/L):</label>
+                <input type="number" id="rate_${safeId}" value="${rate}" step="any" min="0">
+            `;
+        });
+    }
+
+    function saveRates() {
+        const newRates = {};
+        milkTypes.forEach(type => {
+            const safeId = type.replace(/\s+/g, '_');
+            newRates[type] = parseFloat(document.getElementById(`rate_${safeId}`).value) || 0;
+        });
+        set(ref(db, 'milkRates'), newRates).then(() => {
+            document.getElementById('rateStatus').innerText = "Rates Saved Successfully!";
+            setTimeout(() => document.getElementById('rateStatus').innerText = "", 3000);
+        });
+    }
+
+    function submitOrder() {
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const items = {};
+        let hasItems = false;
+        milkTypes.forEach(type => {
+            const safeId = type.replace(/\s+/g, '_');
+            const qty = parseFloat(document.getElementById(`qty_${safeId}`).value) || 0;
+            if (qty > 0) {
+                items[type] = qty;
+                hasItems = true;
+            }
+        });
+
+        const submittingAmount = parseFloat(document.getElementById('submittingAmount').value) || 0;
+        const submittingDate = document.getElementById('submittingDate').value;
+        const payableAmount = parseFloat(document.getElementById('payableAmount').innerText) || 0;
+
+        if (!hasItems && submittingAmount <= 0) {
+            alert("कृपया कम से कम एक दूध की मात्रा या जमा की गई राशि (Submitting Amount) दर्ज करें।");
+            return;
         }
-      } catch (e) {
-        setMsg(e.message);
-      }
+
+        const orderData = {
+            userId: user.uid,
+            email: user.email,
+            orderDate: document.getElementById('orderDate').value,
+            shift: selectedShift,
+            items: items,
+            payableAmount: payableAmount,
+            submittingAmount: submittingAmount,
+            submittingDate: submittingDate,
+            paymentMode: document.getElementById('paymentMode').value,
+            timestamp: Date.now()
+        };
+
+        push(ref(db, 'orders'), orderData).then(() => {
+            document.getElementById('orderStatus').innerText = "Order Submitted Successfully!";
+            milkTypes.forEach(type => {
+                const safeId = type.replace(/\s+/g, '_');
+                document.getElementById(`qty_${safeId}`).value = '';
+            });
+            document.getElementById('submittingAmount').value = '';
+            calculateTotal();
+            setTimeout(() => document.getElementById('orderStatus').innerText = "", 3000);
+        }).catch(err => {
+            alert("Error: " + err.message);
+        });
+    }
+
+    window.loginUser = (isAdmin) => {
+        const email = document.getElementById('authEmail').value.trim();
+        const pass = document.getElementById('authPassword').value;
+        document.getElementById('authError').innerText = '';
+
+        signInWithEmailAndPassword(auth, email, pass)
+            .catch(err => document.getElementById('authError').innerText = err.message);
     };
 
-    window.loginAdmin = async () => {
-      setMsg("");
-      const emailVal = document.getElementById("email").value.trim();
-      const passVal = document.getElementById("password").value;
-      if (emailVal.toLowerCase() !== ADMIN_EMAIL) {
-        return setMsg("Admin Login केवल " + ADMIN_EMAIL + " के लिए है।");
-      }
-      try {
-        await signInWithEmailAndPassword(auth, emailVal, passVal);
-      } catch (e) {
-        setMsg(e.message);
-      }
+    window.signupUser = () => {
+        const email = document.getElementById('authEmail').value.trim();
+        const pass = document.getElementById('authPassword').value;
+        document.getElementById('authError').innerText = '';
+
+        createUserWithEmailAndPassword(auth, email, pass)
+            .catch(err => document.getElementById('authError').innerText = err.message);
     };
 
-    window.logout = () => signOut(auth);
+    window.logoutUser = () => {
+        signOut(auth);
+    };
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        document.getElementById("authBox").style.display = "none";
-        document.getElementById("appBox").style.display = "block";
-        document.getElementById("userEmail").textContent = user.email;
-
-        if (user.email === ADMIN_EMAIL) {
-          document.getElementById("adminSection").style.display = "block";
-          loadAdminOrders();
+    onAuthStateChanged(auth, user => {
+        if (user) {
+            document.getElementById('authSection').classList.add('hidden');
+            loadRates();
+            if (user.email === "admin@distributor.com") {
+                document.getElementById('adminSection').classList.remove('hidden');
+                document.getElementById('customerSection').classList.add('hidden');
+                document.getElementById('adminEmailDisplay').innerText = user.email;
+            } else {
+                document.getElementById('customerSection').classList.remove('hidden');
+                document.getElementById('adminSection').classList.add('hidden');
+                document.getElementById('userEmailDisplay').innerText = user.email;
+            }
         } else {
-          document.getElementById("adminSection").style.display = "none";
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('customerSection').classList.add('hidden');
+            document.getElementById('adminSection').classList.add('hidden');
         }
-      } else {
-        document.getElementById("authBox").style.display = "block";
-        document.getElementById("appBox").style.display = "none";
-      }
     });
 
-    window.updateRate = async () => {
-      const m = document.getElementById("mType").value;
-      const r = parseInt(document.getElementById("newRate").value, 10);
-      if (!r) return alert("Enter rate");
-      await updateDoc(doc(db, "settings", "milkRates"), { [m]: r });
-      rates[m] = r;
-      alert("Rate updated");
-      calcAmount();
-    };
+    window.selectShift = selectShift;
+    window.calculateTotal = calculateTotal;
+    window.saveRates = saveRates;
+    window.submitOrder = submitOrder;
+</script>
 
-    window.placeOrder = async () => {
-      if (!auth.currentUser) return alert("Login first");
-      const milkType = document.getElementById("userMilk").value;
-      await addDoc(collection(db, "orders"), {
-        uid: auth.currentUser.uid,
-        userName: auth.currentUser.email,
-        orderDate: document.getElementById("orderDate").value,
-        shift: document.getElementById("shift").value,
-        milkType,
-        quantity: parseInt(document.getElementById("qty").value, 10) || 1,
-        rate: rates[milkType] || 0,
-        amount: parseInt(document.getElementById("payable").textContent, 10) || 0,
-        paymentMode: document.getElementById("payMode").value,
-        createdAt: new Date()
-      });
-      alert("Order placed!");
-    };
-
-    function loadAdminOrders() {
-      onSnapshot(collection(db, "orders"), (snap) => {
-        allOrders = [];
-        let html = "<table><tr><th>Date/Shift</th><th>User</th><th>Milk</th><th>Qty</th><th>Amount</th><th>Mode</th></tr>";
-        snap.forEach((d) => {
-          const data = d.data();
-          allOrders.push(data);
-          html += `<tr><td>${data.orderDate || ""} (${data.shift || ""})</td><td>${data.userName || ""}</td><td>${data.milkType || ""}</td><td>${data.quantity || 0}</td><td>₹${data.amount || 0}</td><td>${data.paymentMode || ""}</td></tr>`;
-        });
-        html += "</table>";
-        document.getElementById("ordersTableArea").innerHTML = html;
-      });
-    }
-
-    window.exportCSV = () => {
-      if (!allOrders.length) return alert("No records");
-      let csv = "Date,Shift,User,Milk Type,Qty,Amount,Payment Mode\n";
-      allOrders.forEach((o) => {
-        csv += `${o.orderDate},${o.shift},${o.userName},${o.milkType},${o.quantity},${o.amount},${o.paymentMode}\n`;
-      });
-      const blob = new Blob([csv], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Milk_Orders_Report.csv";
-      a.click();
-    };
-  </script>
 </body>
 </html>
