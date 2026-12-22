@@ -57,19 +57,6 @@
             margin-top: 8px;
             align-items: center;
         }
-        .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: none;
-            background: #343a40;
-            color: #fff;
-            font-size: 17px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
         .btn-group {
             display: flex;
             flex-wrap: wrap;
@@ -78,7 +65,7 @@
         }
         .btn-small {
             flex: 1;
-            min-width: 110px;
+            min-width: 100px;
             padding: 8px 10px;
             border: none;
             border-radius: 5px;
@@ -193,7 +180,7 @@
             cursor: pointer;
             margin-top: 14px;
         }
-        .hidden { display: none; }
+        .hidden { display: none !important; }
         .error-msg { color: red; font-size: 13px; margin-top: 6px; }
         .history-card {
             border: 1px solid #ddd;
@@ -219,7 +206,7 @@
         }
         table.admin-table th, table.admin-table td {
             border: 1px solid #ddd;
-            padding: 7px;
+            padding: 8px;
             text-align: left;
             vertical-align: middle;
         }
@@ -227,7 +214,7 @@
             background: #f1f3f5;
         }
         .mini-btn {
-            padding: 5px 8px;
+            padding: 6px 8px;
             border: none;
             border-radius: 4px;
             color: #fff;
@@ -235,23 +222,13 @@
             cursor: pointer;
             font-weight: bold;
         }
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.55);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 999;
+        .pass-card {
+            border: 1px solid #ccc;
+            background: #f8f9fa;
             padding: 14px;
-        }
-        .modal-card {
-            background: #fff;
-            width: 100%;
-            max-width: 400px;
-            padding: 16px;
             border-radius: 8px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            margin-top: 10px;
+            margin-bottom: 15px;
         }
         .filter-bar {
             display: flex;
@@ -374,36 +351,49 @@
         <div class="header-bar">
             <strong>Admin:</strong> <span id="adminEmailDisplay"></span>
             <div class="admin-top-actions">
-                <button class="icon-btn" title="Change Password" onclick="openPasswordModal()">🔐</button>
-                <button class="btn-small btn-green" onclick="downloadHistoryExcelDump()">Get History Excel Dump</button>
-                <button class="btn-small btn-purple" onclick="toggleAdminView('orders')">View Orders</button>
-                <button class="btn-small btn-red" onclick="logoutUser()">Logout</button>
+                <button type="button" class="btn-small btn-dark" onclick="toggleChangePasswordUI(true)">Change Password</button>
+                <button type="button" class="btn-small btn-green" onclick="downloadHistoryExcelDump()">Get History Excel Dump</button>
+                <button type="button" class="btn-small btn-purple" onclick="toggleAdminView('orders')">View Orders</button>
+                <button type="button" class="btn-small btn-red" onclick="logoutUser()">Logout</button>
+            </div>
+        </div>
+
+        <!-- INLINE CHANGE PASSWORD SECTION (Default closed) -->
+        <div id="changePassSection" class="pass-card hidden" style="display:none;">
+            <h3 style="margin-bottom:8px;">Change Password</h3>
+            <label>Current Password:</label>
+            <input type="password" id="currentPassInput" placeholder="Enter current password">
+            <label>New Password:</label>
+            <input type="password" id="newPassInput" placeholder="Enter new password (min 6 chars)">
+            <div id="passMsg" class="error-msg"></div>
+            <div class="btn-group" style="margin-top:10px;">
+                <button type="button" class="btn-small btn-green" onclick="changeAdminPassword()">Update</button>
+                <button type="button" class="btn-small btn-dark" onclick="toggleChangePasswordUI(false)">Cancel</button>
             </div>
         </div>
 
         <!-- Admin Rates & Milk Table View -->
         <div id="adminRatesView">
             <div class="top-bar">
-                <h3 style="margin:0;">Admin: Milk Types & Rates</h3>
-                <button class="mini-btn btn-blue" onclick="addMilkType()">+ Add Milk Type</button>
+                <h3 style="margin:0;">Milk Types & Rates</h3>
+                <button type="button" class="mini-btn btn-blue" onclick="addNewMilkField()">+ Add Milk Type</button>
             </div>
 
-            <label for="effectiveDate">Effective Date (इस तारीख/शिफ्ट के बाद के ऑर्डर्स पर नया रेट लागू होगा):</label>
+            <label for="effectiveDate">Effective Date (इस तारीख के बाद के ऑर्डर्स पर नया रेट लागू होगा):</label>
             <input type="date" id="effectiveDate">
 
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th>Milk Type</th>
+                        <th>Milk Type Name</th>
                         <th>Rate (₹/L)</th>
-                        <th>Rename</th>
-                        <th>Update Rate</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody id="adminMilkTableBody"></tbody>
             </table>
 
-            <button class="btn-submit btn-green" onclick="saveAllRatesWithEffectiveDate()">Save Rates (Effective Date)</button>
+            <button type="button" class="btn-submit btn-green" onclick="saveAllRatesWithEffectiveDate()">Save All Changes</button>
             <p id="rateStatus" style="text-align:center; font-weight:bold; color:green; margin-top:8px;"></p>
         </div>
 
@@ -411,32 +401,16 @@
         <div id="adminOrdersView" class="hidden">
             <div class="top-bar">
                 <h3 style="margin:0;">All Orders (Date Filter)</h3>
-                <button class="mini-btn btn-dark" onclick="toggleAdminView('rates')">Back to Rates</button>
+                <button type="button" class="mini-btn btn-dark" onclick="toggleAdminView('rates')">Back to Rates</button>
             </div>
             <div class="filter-bar">
-                <button class="filter-btn active" id="flt_today" onclick="setOrderFilter('today')">Today</button>
-                <button class="filter-btn" id="flt_yesterday" onclick="setOrderFilter('yesterday')">Yesterday</button>
-                <button class="filter-btn" id="flt_week" onclick="setOrderFilter('week')">Last 1 Week</button>
-                <button class="filter-btn" id="flt_month" onclick="setOrderFilter('month')">Last 1 Month</button>
+                <button type="button" class="filter-btn active" id="flt_today" onclick="setOrderFilter('today')">Today</button>
+                <button type="button" class="filter-btn" id="flt_yesterday" onclick="setOrderFilter('yesterday')">Yesterday</button>
+                <button type="button" class="filter-btn" id="flt_week" onclick="setOrderFilter('week')">Last 1 Week</button>
+                <button type="button" class="filter-btn" id="flt_month" onclick="setOrderFilter('month')">Last 1 Month</button>
             </div>
             <div id="adminOrdersSummary" class="header-bar"></div>
             <div id="adminOrdersContainer"></div>
-        </div>
-    </div>
-</div>
-
-<!-- Change Password Modal -->
-<div id="passwordModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-        <h3>Change Password</h3>
-        <label>Current Password:</label>
-        <input type="password" id="currentPassInput" placeholder="Enter current password">
-        <label>New Password:</label>
-        <input type="password" id="newPassInput" placeholder="Enter new password (min 6 chars)">
-        <div id="passModalMsg" class="error-msg"></div>
-        <div class="btn-group" style="margin-top:14px;">
-            <button class="btn-small btn-green" onclick="changeAdminPassword()">Update Password</button>
-            <button class="btn-small btn-dark" onclick="closePasswordModal()">Cancel</button>
         </div>
     </div>
 </div>
@@ -471,7 +445,6 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // Language Dictionary
     let currentLang = 'hi';
     const translations = {
         hi: {
@@ -546,10 +519,10 @@
         calculateTotal();
     };
 
-    // State
-    let milkTypes = ["Cow Milk", "Buffalo Milk", "Toned Milk", "Goat Milk", "Paneer Milk"];
+    const defaultMilkTypes = ["Cow Milk", "Buffalo Milk", "Toned Milk", "Goat Milk", "Paneer Milk"];
+    let milkTypes = [...defaultMilkTypes];
     let milkRates = { "Cow Milk": 0, "Buffalo Milk": 0, "Toned Milk": 0, "Goat Milk": 0, "Paneer Milk": 0 };
-    let rateHistory = []; // [{ effectiveDate, timestamp, rates: {} }]
+    let rateHistory = [];
     let selectedShift = "Morning";
     let previousNetBalance = 0;
     let userOrdersHistory = [];
@@ -565,7 +538,6 @@
         if (!rateHistory || rateHistory.length === 0) {
             return parseFloat(milkRates[milkType]) || 0;
         }
-        // Sort ascending by effectiveDate, then timestamp
         const sorted = [...rateHistory].sort((a, b) => {
             if (a.effectiveDate === b.effectiveDate) return (a.timestamp || 0) - (b.timestamp || 0);
             return a.effectiveDate.localeCompare(b.effectiveDate);
@@ -643,7 +615,12 @@
             if (snapshot.exists()) {
                 const cfg = snapshot.val();
                 if (Array.isArray(cfg.types) && cfg.types.length > 0) milkTypes = cfg.types;
+                else milkTypes = [...defaultMilkTypes];
                 if (cfg.rates) milkRates = cfg.rates;
+            } else {
+                milkTypes = [...defaultMilkTypes];
+                milkRates = { "Cow Milk": 0, "Buffalo Milk": 0, "Toned Milk": 0, "Goat Milk": 0, "Paneer Milk": 0 };
+                set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates });
             }
             renderMilkList();
             renderAdminMilkTable();
@@ -723,93 +700,75 @@
         document.getElementById('orderFormView').classList.remove('hidden');
     };
 
-    // Admin Table & Rename / Rate Update
     function renderAdminMilkTable() {
         const tbody = document.getElementById('adminMilkTableBody');
         if (!tbody) return;
-        tbody.innerHTML = milkTypes.map((type, idx) => {
+        tbody.innerHTML = '';
+        milkTypes.forEach((type, idx) => {
             const rate = milkRates[type] || 0;
-            return `
-                <tr>
-                    <td><input type="text" id="milkName_${idx}" value="${type}"></td>
-                    <td><input type="number" id="milkRate_${idx}" value="${rate}" step="any" min="0" style="width:80px;"></td>
-                    <td><button class="mini-btn btn-orange" onclick="renameMilkType(${idx})">Rename</button></td>
-                    <td><button class="mini-btn btn-blue" onclick="updateSingleRate(${idx})">Update</button></td>
-                </tr>
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" id="admin_name_${idx}" value="${type}"></td>
+                <td><input type="number" id="admin_rate_${idx}" value="${rate}" step="any" min="0" style="width:90px;"></td>
+                <td><button type="button" class="mini-btn btn-red" onclick="removeMilkField(${idx})">Delete</button></td>
             `;
-        }).join('');
+            tbody.appendChild(tr);
+        });
     }
 
-    window.addMilkType = () => {
-        const newName = prompt("Enter new Milk Type name:");
-        if (!newName || !newName.trim()) return;
-        const clean = newName.trim();
-        if (!milkTypes.includes(clean)) {
-            milkTypes.push(clean);
-            milkRates[clean] = 0;
-            set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates });
+    window.addNewMilkField = () => {
+        const defaultNames = ["Cow Milk", "Buffalo Milk", "Toned Milk", "Goat Milk", "Paneer Milk"];
+        let nextName = `New Milk ${milkTypes.length + 1}`;
+        for (const d of defaultNames) {
+            if (!milkTypes.includes(d)) {
+                nextName = d;
+                break;
+            }
         }
+        milkTypes.push(nextName);
+        milkRates[nextName] = 0;
+        renderAdminMilkTable();
     };
 
-    window.renameMilkType = (idx) => {
-        const oldName = milkTypes[idx];
-        const newName = (document.getElementById(`milkName_${idx}`).value || '').trim();
-        if (!newName || newName === oldName) return;
-        milkTypes[idx] = newName;
-        milkRates[newName] = milkRates[oldName] || 0;
-        delete milkRates[oldName];
-        set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates }).then(() => {
-            alert(`Renamed "${oldName}" to "${newName}"`);
-        });
-    };
-
-    window.updateSingleRate = (idx) => {
-        const name = milkTypes[idx];
-        const newRate = parseFloat(document.getElementById(`milkRate_${idx}`).value) || 0;
-        const effDate = document.getElementById('effectiveDate').value || todayStr;
-        milkRates[name] = newRate;
-
-        const ratesSnapshot = { ...milkRates, [name]: newRate };
-        set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates });
-        push(ref(db, 'rateHistory'), {
-            effectiveDate: effDate,
-            rates: ratesSnapshot,
-            timestamp: Date.now()
-        }).then(() => {
-            document.getElementById('rateStatus').innerText = `${name} rate updated to ₹${newRate}/L (Effective: ${effDate})`;
-            setTimeout(() => document.getElementById('rateStatus').innerText = "", 3000);
-        });
+    window.removeMilkField = (idx) => {
+        const typeToRemove = milkTypes[idx];
+        if (confirm(`Remove ${typeToRemove}?`)) {
+            milkTypes.splice(idx, 1);
+            delete milkRates[typeToRemove];
+            renderAdminMilkTable();
+        }
     };
 
     window.saveAllRatesWithEffectiveDate = () => {
         const effDate = document.getElementById('effectiveDate').value || todayStr;
-        const updatedTypes = [];
-        const updatedRates = {};
+        const newTypes = [];
+        const newRates = {};
 
         milkTypes.forEach((oldType, idx) => {
-            const nameInput = document.getElementById(`milkName_${idx}`);
-            const rateInput = document.getElementById(`milkRate_${idx}`);
-            const name = nameInput ? nameInput.value.trim() || oldType : oldType;
-            const rate = rateInput ? parseFloat(rateInput.value) || 0 : 0;
-            updatedTypes.push(name);
-            updatedRates[name] = rate;
+            const nameEl = document.getElementById(`admin_name_${idx}`);
+            const rateEl = document.getElementById(`admin_rate_${idx}`);
+            const name = (nameEl ? nameEl.value : oldType).trim();
+            const rate = rateEl ? parseFloat(rateEl.value) || 0 : 0;
+            if (name) {
+                newTypes.push(name);
+                newRates[name] = rate;
+            }
         });
 
-        milkTypes = updatedTypes;
-        milkRates = updatedRates;
+        milkTypes = newTypes;
+        milkRates = newRates;
 
         set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates });
         push(ref(db, 'rateHistory'), {
             effectiveDate: effDate,
-            rates: milkRates,
+            rates: { ...milkRates },
             timestamp: Date.now()
         }).then(() => {
-            document.getElementById('rateStatus').innerText = `All rates saved! Effective from ${effDate}.`;
+            document.getElementById('rateStatus').innerText = `Rates saved! Effective: ${effDate}`;
             setTimeout(() => document.getElementById('rateStatus').innerText = "", 3000);
         });
     };
 
-    // Admin View Orders & Filters
     window.toggleAdminView = (view) => {
         document.getElementById('adminRatesView').classList.toggle('hidden', view !== 'rates');
         document.getElementById('adminOrdersView').classList.toggle('hidden', view !== 'orders');
@@ -880,7 +839,6 @@
         }).join('');
     }
 
-    // Working CSV/Excel Dump Download
     window.downloadHistoryExcelDump = () => {
         const sorted = [...allOrdersList].sort((a, b) => (a.orderDate || '').localeCompare(b.orderDate || ''));
         const headers = ["Order Date", "Shift", "Customer Email", "Items", "Payable Amount", "Submitted Amount", "Submitting Date", "Payment Mode"];
@@ -909,23 +867,26 @@
         URL.revokeObjectURL(url);
     };
 
-    // Change Password Modal
-    window.openPasswordModal = () => {
-        document.getElementById('currentPassInput').value = '';
-        document.getElementById('newPassInput').value = '';
-        document.getElementById('passModalMsg').innerText = '';
-        document.getElementById('passwordModal').classList.remove('hidden');
-    };
-
-    window.closePasswordModal = () => {
-        document.getElementById('passwordModal').classList.add('hidden');
+    window.toggleChangePasswordUI = (forceOpen) => {
+        const section = document.getElementById('changePassSection');
+        const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : section.classList.contains('hidden');
+        if (shouldOpen) {
+            section.classList.remove('hidden');
+            section.style.display = 'block';
+        } else {
+            section.classList.add('hidden');
+            section.style.display = 'none';
+            document.getElementById('currentPassInput').value = '';
+            document.getElementById('newPassInput').value = '';
+        }
+        document.getElementById('passMsg').innerText = '';
     };
 
     window.changeAdminPassword = async () => {
         const user = auth.currentUser;
         const curr = document.getElementById('currentPassInput').value;
         const next = document.getElementById('newPassInput').value;
-        const msgEl = document.getElementById('passModalMsg');
+        const msgEl = document.getElementById('passMsg');
         msgEl.innerText = '';
 
         if (!user || !curr || next.length < 6) {
@@ -937,13 +898,12 @@
             await reauthenticateWithCredential(user, cred);
             await updatePassword(user, next);
             alert("Password updated successfully!");
-            closePasswordModal();
+            toggleChangePasswordUI(false);
         } catch (err) {
             msgEl.innerText = err.message;
         }
     };
 
-    // Submit Order
     window.submitOrder = () => {
         const user = auth.currentUser;
         if (!user) return;
@@ -987,7 +947,6 @@
         });
     };
 
-    // Auth
     window.loginUser = () => {
         const email = document.getElementById('authEmail').value.trim();
         const pass = document.getElementById('authPassword').value;
@@ -1007,6 +966,11 @@
     window.logoutUser = () => signOut(auth);
 
     onAuthStateChanged(auth, user => {
+        const passSec = document.getElementById('changePassSection');
+        if (passSec) {
+            passSec.classList.add('hidden');
+            passSec.style.display = 'none';
+        }
         if (user) {
             document.getElementById('authSection').classList.add('hidden');
             loadRatesAndHistory();
