@@ -310,7 +310,7 @@
                 </div>
                 <div class="summary-row summary-total">
                     <span data-i18n="netBalanceLabel">कुल नेट बैलेंस (आज सहित):</span>
-                    <span id="netBalanceDisplay">₹0.00</strong>
+                    <strong id="netBalanceDisplay">₹0.00</strong>
                 </div>
             </div>
 
@@ -604,7 +604,7 @@
         document.getElementById('netBalanceDisplay').innerHTML = formatBalance(netTotal);
     };
 
-    // Load and persist rates
+    // Load and persist rates securely from Firebase
     function loadRatesAndHistory() {
         onValue(ref(db, 'milkConfig'), snapshot => {
             if (snapshot.exists()) {
@@ -723,6 +723,7 @@
         milkTypes.push(nextName);
         milkRates[nextName] = 0;
         renderAdminMilkTable();
+        renderMilkList();
     };
 
     window.removeMilkField = (idx) => {
@@ -731,9 +732,11 @@
             milkTypes.splice(idx, 1);
             delete milkRates[typeToRemove];
             renderAdminMilkTable();
+            renderMilkList();
         }
     };
 
+    // Correctly saving both types and base rates to db
     window.saveAllRatesWithEffectiveDate = () => {
         const effDate = document.getElementById('effectiveDate').value || todayStr;
         const newTypes = [];
@@ -753,6 +756,7 @@
         milkTypes = newTypes;
         milkRates = newRates;
 
+        // Persist globally
         set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates });
         push(ref(db, 'rateHistory'), {
             effectiveDate: effDate,
@@ -760,6 +764,9 @@
             timestamp: Date.now()
         }).then(() => {
             document.getElementById('rateStatus').innerText = `Rates saved! Effective: ${effDate}`;
+            renderMilkList();
+            renderAdminMilkTable();
+            calculateTotal();
             setTimeout(() => document.getElementById('rateStatus').innerText = "", 3000);
         });
     };
@@ -834,7 +841,6 @@
         }).join('');
     }
 
-    // Export with shift
     window.downloadHistoryExcelDump = () => {
         const sorted = [...allOrdersList].sort((a, b) => (a.orderDate || '').localeCompare(b.orderDate || ''));
         const headers = ["Order Date", "Shift", "Customer Email", "Items", "Payable Amount", "Submitted Amount", "Submitting Date", "Payment Mode"];
@@ -900,7 +906,6 @@
         }
     };
 
-    // Submit Order with explicit shift
     window.submitOrder = () => {
         const user = auth.currentUser;
         if (!user) return;
