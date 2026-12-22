@@ -1,998 +1,605 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PK Enterprises Sudha Milk Distributer</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 12px;
-            color: #333;
-        }
-        .container {
-            max-width: 560px;
-            margin: auto;
-            background: #fff;
-            padding: 18px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        h2, h3 {
-            margin-top: 0;
-            color: #222;
-        }
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            gap: 8px;
-        }
-        .lang-btn {
-            background: #343a40;
-            color: #fff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .header-bar {
-            background: #e9ecef;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 12px;
-            font-size: 13px;
-            text-align: center;
-        }
-        .admin-top-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
-            align-items: center;
-        }
-        .btn-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
-        }
-        .btn-small {
-            flex: 1;
-            min-width: 100px;
-            padding: 8px 10px;
-            border: none;
-            border-radius: 5px;
-            color: white;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .btn-blue { background: #007bff; }
-        .btn-green { background: #28a745; }
-        .btn-orange { background: #fd7e14; }
-        .btn-red { background: #dc3545; }
-        .btn-dark { background: #607d8b; }
-        .btn-purple { background: #6f42c1; }
-
-        label {
-            font-weight: bold;
-            display: block;
-            margin-top: 10px;
-            margin-bottom: 4px;
-            font-size: 14px;
-        }
-        input[type="date"], input[type="number"], input[type="email"], input[type="password"], input[type="text"], select {
-            width: 100%;
-            padding: 9px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        .shift-container {
-            display: flex;
-            gap: 10px;
-            margin-top: 5px;
-        }
-        .shift-btn {
-            flex: 1;
-            padding: 11px;
-            font-size: 14px;
-            font-weight: bold;
-            border: 2px solid #007bff;
-            background: #fff;
-            color: #007bff;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        .shift-btn.active {
-            background: #007bff;
-            color: #fff;
-        }
-        .milk-list {
-            margin-top: 8px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-        .milk-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 12px;
-            border-bottom: 1px solid #eee;
-            background: #fafafa;
-            gap: 8px;
-        }
-        .milk-row:last-child { border-bottom: none; }
-        .milk-name { font-size: 15px; font-weight: bold; color: #222; }
-        .milk-rate { font-size: 12px; color: #666; display: block; }
-        .milk-qty-input {
-            width: 95px !important;
-            text-align: center;
-            padding: 7px !important;
-            font-weight: bold;
-        }
-        .summary-box {
-            margin-top: 12px;
-            padding: 12px;
-            background: #e8f5e9;
-            border-left: 4px solid #28a745;
-            border-radius: 4px;
-            font-size: 15px;
-        }
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 4px;
-        }
-        .summary-total {
-            font-size: 17px;
-            font-weight: bold;
-            border-top: 1px solid #c3e6cb;
-            padding-top: 6px;
-            margin-top: 6px;
-        }
-        .due-text { color: #dc3545; }
-        .adv-text { color: #155724; }
-        .row-2col {
-            display: flex;
-            gap: 10px;
-            margin-top: 5px;
-        }
-        .col { flex: 1; }
-        .btn-submit {
-            width: 100%;
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 14px;
-        }
-        .hidden { display: none !important; }
-        .error-msg { color: red; font-size: 13px; margin-top: 6px; }
-        .history-card {
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            padding: 10px;
-            margin-bottom: 10px;
-            background: #fcfcfc;
-            font-size: 13px;
-        }
-        .history-header {
-            display: flex;
-            justify-content: space-between;
-            font-weight: bold;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 4px;
-            margin-bottom: 6px;
-        }
-        table.admin-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 13px;
-        }
-        table.admin-table th, table.admin-table td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-            vertical-align: middle;
-        }
-        table.admin-table th {
-            background: #f1f3f5;
-        }
-        .mini-btn {
-            padding: 6px 8px;
-            border: none;
-            border-radius: 4px;
-            color: #fff;
-            font-size: 12px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .pass-card {
-            border: 1px solid #ccc;
-            background: #f8f9fa;
-            padding: 14px;
-            border-radius: 8px;
-            margin-top: 10px;
-            margin-bottom: 15px;
-        }
-        .filter-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin: 10px 0;
-        }
-        .filter-btn {
-            padding: 6px 10px;
-            border: 1px solid #007bff;
-            background: #fff;
-            color: #007bff;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .filter-btn.active {
-            background: #007bff;
-            color: #fff;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b6bcb">
+  <title>PK Enterprises - Sudha Milk Distributor</title>
+  <style>
+    :root{font-family:Arial,sans-serif;color:#25313b;background:#f2f6f8}
+    *{box-sizing:border-box} body{margin:0;padding:12px;background:#f2f6f8}
+    .container{max-width:760px;margin:0 auto;background:#fff;padding:18px;border-radius:12px;box-shadow:0 4px 18px #10203014}
+    .top-bar,.row,.actions,.filter-bar,.shift-container{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+    .top-bar{margin-bottom:12px}.brand{font-size:16px;font-weight:700;line-height:1.4}
+    h2,h3{margin:8px 0 12px;color:#1d2730} h3{font-size:18px}
+    button{border:0;border-radius:6px;padding:10px 12px;font-weight:700;cursor:pointer;color:#fff;background:#0b6bcb}
+    button:disabled{opacity:.55;cursor:not-allowed}.lang-btn{background:#34424e;font-size:13px;padding:7px 12px}
+    .btn-green{background:#218838}.btn-orange{background:#e47719}.btn-red{background:#c82333}.btn-dark{background:#52616d}.btn-purple{background:#6941a5}.btn-light{background:#eef4fa;color:#174c7d;border:1px solid #cbd8e4}
+    .btn-small{flex:1;min-width:105px;padding:8px 10px;font-size:13px}.btn-submit{width:100%;margin-top:14px;padding:12px;font-size:15px}
+    label{display:block;font-size:14px;font-weight:700;margin:11px 0 5px}
+    input,select{width:100%;padding:10px;border:1px solid #cbd2d9;border-radius:6px;font-size:14px;background:#fff;color:#1e2933}
+    input:focus,select:focus{outline:2px solid #b9dcff;border-color:#0b6bcb}
+    .field{flex:1;min-width:0}.two-col{display:flex;gap:10px}.two-col>.field{flex:1;min-width:0}
+    .header-bar{background:#edf2f6;padding:11px;border-radius:7px;margin:10px 0;font-size:13px;text-align:center;overflow-wrap:anywhere}
+    .shift-btn{flex:1;padding:11px;color:#0b6bcb;background:#fff;border:2px solid #0b6bcb}.shift-btn.active{background:#0b6bcb;color:#fff}
+    .milk-list{margin-top:8px;border:1px solid #d9e0e6;border-radius:7px;overflow:hidden}
+    .milk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#fbfcfd;border-bottom:1px solid #e9edf1}
+    .milk-row:last-child{border-bottom:0}.milk-name{font-weight:700}.milk-rate{display:block;color:#65717d;font-size:12px;margin-top:3px}.milk-qty-input{width:105px;text-align:center;font-weight:700}
+    .summary-box{margin-top:13px;padding:12px;background:#eaf6ed;border-left:4px solid #218838;border-radius:5px;font-size:14px}
+    .summary-row{display:flex;justify-content:space-between;gap:12px;margin:5px 0}.summary-total{border-top:1px solid #c7e2ce;padding-top:8px;margin-top:8px;font-size:16px;font-weight:700}
+    .due{color:#c82333}.advance{color:#176b32}.clear{color:#46515b}
+    .hidden{display:none!important}.error{color:#b42318;font-size:13px;margin:7px 0;white-space:pre-wrap}.success{color:#167339;font-size:13px;margin:7px 0;white-space:pre-wrap}
+    .card{border:1px solid #dce2e8;border-radius:8px;padding:11px;margin:9px 0;background:#fff;font-size:13px;overflow-wrap:anywhere}
+    .card-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;border-bottom:1px solid #edf0f2;padding-bottom:7px;margin-bottom:7px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:9px;font-size:13px;min-width:400px}
+    th,td{border:1px solid #dce2e8;padding:7px;text-align:left;vertical-align:middle}th{background:#f0f3f6}
+    .filter-btn{padding:7px 9px;font-size:12px;background:#fff;color:#0b6bcb;border:1px solid #0b6bcb}.filter-btn.active{background:#0b6bcb;color:#fff}
+    .muted{font-size:12px;color:#617080}.notice{padding:10px;border-radius:6px;background:#fff8e6;color:#795400;font-size:13px;margin:10px 0}
+    .admin-actions{justify-content:flex-start}.section-gap{margin-top:14px}.right{text-align:right}
+    @media(max-width:520px){.container{padding:13px}.two-col{gap:7px}.milk-row{padding:9px}.milk-qty-input{width:88px}.brand{font-size:14px}.summary-box{font-size:13px}}
+  </style>
 </head>
 <body>
-
 <div class="container">
-    <div class="top-bar">
-        <strong style="font-size:15px;" data-i18n="appTitle">पीके एंटरप्राइजेज सुधा मिल्क डिस्ट्रीब्यूटर</strong>
-        <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">English</button>
+  <div class="top-bar">
+    <div class="brand" data-i18n="appTitle">पीके एंटरप्राइजेज सुधा मिल्क डिस्ट्रीब्यूटर</div>
+    <button type="button" class="lang-btn" id="langToggleBtn">English</button>
+  </div>
+  <div id="configError" class="error"></div>
+
+  <section id="authSection">
+    <h3 data-i18n="loginHeading">लॉगिन / रजिस्टर</h3>
+    <label for="authEmail">Email</label>
+    <input type="email" id="authEmail" autocomplete="username" placeholder="Email address">
+    <label for="authPassword">Password</label>
+    <input type="password" id="authPassword" autocomplete="current-password" placeholder="Password">
+    <div id="authError" class="error" role="alert"></div>
+    <p class="muted" data-i18n="adminNote">Admin लॉगिन के लिए Firebase में पहले से बनाया गया Admin अकाउंट इस्तेमाल करें।</p>
+    <div class="two-col">
+      <button type="button" class="btn-submit" id="userLoginBtn" data-i18n="userLogin">User Login</button>
+      <button type="button" class="btn-submit btn-green" id="adminLoginBtn" data-i18n="adminLogin">Admin Login</button>
     </div>
+    <button type="button" class="btn-submit btn-dark" id="signupBtn" data-i18n="signupBtn">नया अकाउंट बनाएं (Sign Up)</button>
+  </section>
 
-    <!-- LOGIN / REGISTER SECTION -->
-    <div id="authSection">
-        <h3 data-i18n="loginHeading">लॉगिन / रजिस्टर</h3>
-        <input type="email" id="authEmail" placeholder="Email">
-        <input type="password" id="authPassword" placeholder="Password" style="margin-top:10px;">
-        <div id="authError" class="error-msg"></div>
-        <p style="font-size:12px; color:#555;" data-i18n="adminNote">Admin Login केवल admin@distributor.com के लिए है।</p>
-        <div class="row-2col">
-            <button class="btn-submit" onclick="loginUser()" data-i18n="userLogin">User Login</button>
-            <button class="btn-submit btn-green" onclick="loginUser()" data-i18n="adminLogin">Admin Login</button>
-        </div>
-        <button class="btn-submit btn-dark" onclick="signupUser()" data-i18n="signupBtn">नया अकाउंट बनाएं (Sign Up)</button>
+  <section id="customerSection" class="hidden">
+    <div class="header-bar">
+      <strong>User:</strong> <span id="userEmailDisplay"></span>
+      <div class="actions" style="margin-top:9px">
+        <button type="button" class="btn-small btn-orange" id="showHistoryBtn" data-i18n="historyBtn">हिस्ट्री देखें</button>
+        <button type="button" class="btn-small btn-red" id="userLogoutBtn" data-i18n="logoutBtn">Logout</button>
+      </div>
     </div>
-
-    <!-- CUSTOMER SECTION -->
-    <div id="customerSection" class="hidden">
-        <div class="header-bar">
-            <strong>User:</strong> <span id="userEmailDisplay"></span>
-            <div class="btn-group">
-                <button class="btn-small btn-orange" onclick="showHistory()" data-i18n="historyBtn">हिस्ट्री देखें</button>
-                <button class="btn-small btn-red" onclick="logoutUser()" data-i18n="logoutBtn">Logout</button>
-            </div>
-        </div>
-
-        <div id="orderFormView">
-            <h3 data-i18n="placeOrderHeading">ऑर्डर दर्ज करें</h3>
-
-            <label for="orderDate" data-i18n="selectDate">तारीख चुनें (Select Date):</label>
-            <input type="date" id="orderDate" onchange="onOrderContextChange()">
-
-            <label data-i18n="shiftLabel">शिफ्ट (Shift):</label>
-            <div class="shift-container">
-                <button type="button" id="btnMorning" class="shift-btn active" onclick="selectShift('Morning')" data-i18n="morningShift">मॉर्निंग शिफ्ट</button>
-                <button type="button" id="btnEvening" class="shift-btn" onclick="selectShift('Evening')" data-i18n="eveningShift">इवनिंग शिफ्ट</button>
-            </div>
-
-            <label data-i18n="milkListLabel">मिल्क टाइप और मात्रा (लीटर में):</label>
-            <div class="milk-list" id="milkListContainer"></div>
-
-            <div class="summary-box">
-                <div class="summary-row">
-                    <span data-i18n="prevBalanceLabel">पिछला बकाया / एडवांस:</span>
-                    <strong id="prevBalanceDisplay">₹0.00</strong>
-                </div>
-                <div class="summary-row">
-                    <span data-i18n="todayPayableLabel">आज का पेबल अमाउंट:</span>
-                    <strong id="payableAmount">₹0.00</strong>
-                </div>
-                <div class="summary-row summary-total">
-                    <span data-i18n="netBalanceLabel">कुल नेट बैलेंस (आज सहित):</span>
-                    <strong id="netBalanceDisplay">₹0.00</strong>
-                </div>
-            </div>
-
-            <div class="row-2col">
-                <div class="col">
-                    <label for="submittingAmount" data-i18n="submittingAmtLabel">जमा राशि (Submitting ₹):</label>
-                    <input type="number" id="submittingAmount" placeholder="0" step="any" min="0" oninput="calculateTotal()">
-                </div>
-                <div class="col">
-                    <label for="submittingDate" data-i18n="submittingDateLabel">जमा तारीख (Date):</label>
-                    <input type="date" id="submittingDate">
-                </div>
-            </div>
-
-            <label for="paymentMode" data-i18n="paymentModeLabel">पेमेंट मोड:</label>
-            <select id="paymentMode">
-                <option value="Online">Online</option>
-                <option value="Offline">Offline (Cash)</option>
-            </select>
-
-            <button class="btn-submit" onclick="submitOrder()" data-i18n="submitOrderBtn">ऑर्डर सबमिट करें</button>
-            <p id="orderStatus" style="text-align:center; font-weight:bold; color:green; margin-top:8px;"></p>
-        </div>
-
-        <div id="historyView" class="hidden">
-            <div class="top-bar">
-                <h3 style="margin:0;" data-i18n="historyHeading">ऑर्डर और पेमेंट हिस्ट्री</h3>
-                <button class="btn-small btn-blue" style="flex:0; padding:6px 12px;" onclick="hideHistory()" data-i18n="backBtn">वापस जाएं</button>
-            </div>
-            <div id="historyListContainer"></div>
-        </div>
+    <div id="orderFormView">
+      <h3 data-i18n="placeOrderHeading">ऑर्डर दर्ज करें</h3>
+      <label for="orderDate" data-i18n="selectDate">तारीख चुनें:</label>
+      <input type="date" id="orderDate">
+      <label data-i18n="shiftLabel">शिफ्ट:</label>
+      <div class="shift-container">
+        <button type="button" id="btnMorning" class="shift-btn active" data-i18n="morningShift">मॉर्निंग शिफ्ट</button>
+        <button type="button" id="btnEvening" class="shift-btn" data-i18n="eveningShift">इवनिंग शिफ्ट</button>
+      </div>
+      <label data-i18n="milkListLabel">मिल्क टाइप और मात्रा (लीटर में):</label>
+      <div class="milk-list" id="milkListContainer"></div>
+      <div id="rateNotice" class="notice hidden"></div>
+      <div class="summary-box">
+        <div class="summary-row"><span data-i18n="prevBalanceLabel">पिछला बकाया / एडवांस:</span><strong id="prevBalanceDisplay">₹0.00</strong></div>
+        <div class="summary-row"><span data-i18n="todayPayableLabel">आज का पेबल अमाउंट:</span><strong id="payableAmount">₹0.00</strong></div>
+        <div class="summary-row summary-total"><span data-i18n="netBalanceLabel">कुल नेट बैलेंस (आज सहित):</span><strong id="netBalanceDisplay">₹0.00</strong></div>
+      </div>
+      <div class="two-col">
+        <div class="field"><label for="submittingAmount" data-i18n="submittingAmtLabel">जमा राशि (₹):</label><input type="number" id="submittingAmount" min="0" max="10000000" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+        <div class="field"><label for="submittingDate" data-i18n="submittingDateLabel">जमा तारीख:</label><input type="date" id="submittingDate"></div>
+      </div>
+      <label for="paymentMode" data-i18n="paymentModeLabel">पेमेंट मोड:</label>
+      <select id="paymentMode"><option value="Online">Online</option><option value="Offline">Offline (Cash)</option></select>
+      <button type="button" class="btn-submit" id="submitOrderBtn" data-i18n="submitOrderBtn">ऑर्डर सबमिट करें</button>
+      <div id="orderStatus" class="success" role="status"></div>
     </div>
-
-    <!-- ADMIN SECTION -->
-    <div id="adminSection" class="hidden">
-        <div class="header-bar">
-            <strong>Admin:</strong> <span id="adminEmailDisplay"></span>
-            <div class="admin-top-actions">
-                <button type="button" class="btn-small btn-dark" onclick="toggleChangePasswordUI(true)">Change Password</button>
-                <button type="button" class="btn-small btn-green" onclick="downloadHistoryExcelDump()">Get History Excel Dump</button>
-                <button type="button" class="btn-small btn-purple" onclick="toggleAdminView('orders')">View Orders</button>
-                <button type="button" class="btn-small btn-red" onclick="logoutUser()">Logout</button>
-            </div>
-        </div>
-
-        <div id="changePassSection" class="pass-card hidden" style="display:none;">
-            <h3 style="margin-bottom:8px;">Change Password</h3>
-            <label>Current Password:</label>
-            <input type="password" id="currentPassInput" placeholder="Enter current password">
-            <label>New Password:</label>
-            <input type="password" id="newPassInput" placeholder="Enter new password (min 6 chars)">
-            <div id="passMsg" class="error-msg"></div>
-            <div class="btn-group" style="margin-top:10px;">
-                <button type="button" class="btn-small btn-green" onclick="changeAdminPassword()">Update</button>
-                <button type="button" class="btn-small btn-dark" onclick="toggleChangePasswordUI(false)">Cancel</button>
-            </div>
-        </div>
-
-        <div id="adminRatesView">
-            <div class="top-bar">
-                <h3 style="margin:0;">Milk Types & Rates</h3>
-                <button type="button" class="mini-btn btn-blue" onclick="addNewMilkField()">+ Add Milk Type</button>
-            </div>
-
-            <label for="effectiveDate">Effective Date (इस तारीख के बाद के ऑर्डर्स पर नया रेट लागू होगा):</label>
-            <input type="date" id="effectiveDate">
-
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th>Milk Type Name</th>
-                        <th>Rate (₹/L)</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="adminMilkTableBody"></tbody>
-            </table>
-
-            <button type="button" class="btn-submit btn-green" onclick="saveAllRatesWithEffectiveDate()">Save All Changes</button>
-            <p id="rateStatus" style="text-align:center; font-weight:bold; color:green; margin-top:8px;"></p>
-        </div>
-
-        <div id="adminOrdersView" class="hidden">
-            <div class="top-bar">
-                <h3 style="margin:0;">All Orders (Date Filter)</h3>
-                <button type="button" class="mini-btn btn-dark" onclick="toggleAdminView('rates')">Back to Rates</button>
-            </div>
-            <div class="filter-bar">
-                <button type="button" class="filter-btn active" id="flt_today" onclick="setOrderFilter('today')">Today</button>
-                <button type="button" class="filter-btn" id="flt_yesterday" onclick="setOrderFilter('yesterday')">Yesterday</button>
-                <button type="button" class="filter-btn" id="flt_week" onclick="setOrderFilter('week')">Last 1 Week</button>
-                <button type="button" class="filter-btn" id="flt_month" onclick="setOrderFilter('month')">Last 1 Month</button>
-            </div>
-            <div id="adminOrdersSummary" class="header-bar"></div>
-            <div id="adminOrdersContainer"></div>
-        </div>
+    <div id="historyView" class="hidden">
+      <div class="top-bar"><h3 style="margin:0" data-i18n="historyHeading">ऑर्डर और पेमेंट हिस्ट्री</h3><button type="button" class="btn-small btn-light" id="hideHistoryBtn" data-i18n="backBtn">वापस जाएं</button></div>
+      <div id="historyListContainer"></div>
     </div>
+  </section>
+
+  <section id="adminSection" class="hidden">
+    <div class="header-bar">
+      <strong>Admin:</strong> <span id="adminEmailDisplay"></span>
+      <div class="actions admin-actions" style="margin-top:9px">
+        <button type="button" class="btn-small btn-dark" id="changePasswordBtn">Change Password</button>
+        <button type="button" class="btn-small btn-green" id="csvBtn">Download CSV</button>
+        <button type="button" class="btn-small btn-orange" id="legacyMigrationBtn">Import Old History</button>
+        <button type="button" class="btn-small btn-purple" id="viewOrdersBtn">View Orders</button>
+        <button type="button" class="btn-small btn-red" id="adminLogoutBtn">Logout</button>
+      </div>
+    </div>
+    <div id="changePassSection" class="card hidden">
+      <h3>Change Password</h3>
+      <label for="currentPassInput">Current Password</label><input type="password" id="currentPassInput" autocomplete="current-password">
+      <label for="newPassInput">New Password (minimum 8 characters)</label><input type="password" id="newPassInput" autocomplete="new-password">
+      <div id="passMsg" class="error"></div>
+      <div class="actions"><button type="button" class="btn-small btn-green" id="updatePasswordBtn">Update</button><button type="button" class="btn-small btn-dark" id="cancelPasswordBtn">Cancel</button></div>
+    </div>
+    <div id="adminRatesView" class="section-gap">
+      <div class="top-bar"><h3 style="margin:0">Milk Types & Rates</h3><button type="button" class="btn-small" id="addMilkBtn">+ Add Milk Type</button></div>
+      <label for="effectiveDate">Effective Date (इस तारीख से नया रेट लागू होगा)</label><input type="date" id="effectiveDate">
+      <div class="table-wrap"><table><thead><tr><th>Milk Type Name</th><th>Rate (₹/L)</th><th>Action</th></tr></thead><tbody id="adminMilkTableBody"></tbody></table></div>
+      <button type="button" class="btn-submit btn-green" id="saveRatesBtn">Save All Changes</button>
+      <div id="rateStatus" class="success" role="status"></div>
+    </div>
+    <div id="adminOrdersView" class="hidden section-gap">
+      <div class="top-bar"><h3 style="margin:0">All Orders</h3><button type="button" class="btn-small btn-dark" id="backRatesBtn">Back to Rates</button></div>
+      <div class="filter-bar">
+        <button type="button" class="filter-btn active" data-filter="today">Today</button>
+        <button type="button" class="filter-btn" data-filter="yesterday">Yesterday</button>
+        <button type="button" class="filter-btn" data-filter="week">Last 1 Week</button>
+        <button type="button" class="filter-btn" data-filter="month">Last 1 Month</button>
+        <button type="button" class="filter-btn" data-filter="all">All</button>
+      </div>
+      <div id="adminOrdersSummary" class="header-bar"></div>
+      <div id="migrationStatus" class="success" role="status"></div>
+      <div id="adminOrdersContainer"></div>
+    </div>
+  </section>
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-    import {
-        getAuth,
-        signInWithEmailAndPassword,
-        createUserWithEmailAndPassword,
-        signOut,
-        onAuthStateChanged,
-        EmailAuthProvider,
-        reauthenticateWithCredential,
-        updatePassword
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import { getDatabase, ref, onValue, push, update, set } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyAp4LFUf2lnA_9I_6Sb6EF5deNvwGR3_8Q",
-        authDomain: "milk-distributer.firebaseapp.com",
-        projectId: "milk-distributer",
-        storageBucket: "milk-distributer.firebasestorage.app",
-        messagingSenderId: "271053448108",
-        appId: "1:271053448108:web:26d6220cd8369618ac1009",
-        measurementId: "G-V4SC6L1YR2"
-    };
+  // IMPORTANT: Replace ADMIN_UID with the UID of the real Admin user from Firebase Authentication.
+  const ADMIN_UID = "PASTE_ADMIN_UID_HERE";
+  // Paste the exact Realtime Database URL shown in Firebase Console > Realtime Database.
+  const DATABASE_URL = "PASTE_REALTIME_DATABASE_URL_HERE";
 
-    const app = initializeApp(firebaseConfig);
-    try { getAnalytics(app); } catch (e) {}
-    const auth = getAuth(app);
-    const db = getDatabase(app);
+  const firebaseConfig = {
+    apiKey: "AIzaSyAp4LFUf2lnA_9I_6Sb6EF5deNvwGR3_8Q",
+    authDomain: "milk-distributer.firebaseapp.com",
+    projectId: "milk-distributer",
+    storageBucket: "milk-distributer.firebasestorage.app",
+    messagingSenderId: "271053448108",
+    appId: "1:271053448108:web:26d6220cd8369618ac1009",
+    measurementId: "G-V4SC6L1YR2"
+  };
 
-    let currentLang = 'hi';
-    const translations = {
-        hi: {
-            appTitle: "पीके एंटरप्राइजेज सुधा मिल्क डिस्ट्रीब्यूटर",
-            toggleText: "English",
-            loginHeading: "लॉगिन / रजिस्टर",
-            adminNote: "Admin Login केवल admin@distributor.com के लिए है।",
-            userLogin: "User Login",
-            adminLogin: "Admin Login",
-            signupBtn: "नया अकाउंट बनाएं (Sign Up)",
-            historyBtn: "हिस्ट्री देखें",
-            logoutBtn: "Logout",
-            placeOrderHeading: "ऑर्डर दर्ज करें",
-            selectDate: "तारीख चुनें (Select Date):",
-            shiftLabel: "शिफ्ट (Shift):",
-            morningShift: "मॉर्निंग शिफ्ट",
-            eveningShift: "इवनिंग शिफ्ट",
-            milkListLabel: "मिल्क टाइप और मात्रा (लीटर में):",
-            prevBalanceLabel: "पिछला बकाया / एडवांस:",
-            todayPayableLabel: "आज का पेबल अमाउंट:",
-            netBalanceLabel: "कुल नेट बैलेंस (आज सहित):",
-            submittingAmtLabel: "जमा राशि (Submitting ₹):",
-            submittingDateLabel: "जमा तारीख (Date):",
-            paymentModeLabel: "पेमेंट मोड:",
-            submitOrderBtn: "ऑर्डर सबमिट करें",
-            historyHeading: "ऑर्डर और पेमेंट हिस्ट्री",
-            backBtn: "वापस जाएं",
-            due: "बकाया (Due)",
-            adv: "एडवांस (Adv)",
-            clear: "हिसाब क्लियर"
-        },
-        en: {
-            appTitle: "PK Enterprises Sudha Milk Distributer",
-            toggleText: "हिंदी",
-            loginHeading: "Login / Register",
-            adminNote: "Admin Login is only for admin@distributor.com",
-            userLogin: "User Login",
-            adminLogin: "Admin Login",
-            signupBtn: "Sign Up (New Customer)",
-            historyBtn: "View History",
-            logoutBtn: "Logout",
-            placeOrderHeading: "Place Order",
-            selectDate: "Select Date:",
-            shiftLabel: "Shift:",
-            morningShift: "Morning Shift",
-            eveningShift: "Evening Shift",
-            milkListLabel: "Milk Type & Quantity (Liters):",
-            prevBalanceLabel: "Previous Balance:",
-            todayPayableLabel: "Today's Payable Amount:",
-            netBalanceLabel: "Total Net Balance:",
-            submittingAmtLabel: "Submitting Amount (₹):",
-            submittingDateLabel: "Submitting Date:",
-            paymentModeLabel: "Payment Mode:",
-            submitOrderBtn: "Submit Order",
-            historyHeading: "Order & Payment History",
-            backBtn: "Back",
-            due: "Due",
-            adv: "Advance",
-            clear: "Cleared"
-        }
-    };
+  const $ = id => document.getElementById(id);
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const databaseReady = DATABASE_URL.startsWith("https://") && !DATABASE_URL.includes("PASTE_");
+  const db = databaseReady ? getDatabase(app, DATABASE_URL) : null;
 
-    window.toggleLanguage = () => {
-        currentLang = currentLang === 'hi' ? 'en' : 'hi';
-        document.getElementById('langToggleBtn').innerText = translations[currentLang].toggleText;
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (translations[currentLang][key]) {
-                el.innerText = translations[currentLang][key];
-            }
-        });
-        calculateTotal();
-    };
+  const defaultMilkTypes = ["Cow Milk", "Buffalo Milk", "Toned Milk", "Goat Milk", "Paneer Milk"];
+  let milkTypes = [...defaultMilkTypes];
+  let milkRates = Object.fromEntries(defaultMilkTypes.map(name => [name, 0]));
+  let rateHistory = [];
+  let selectedShift = "Morning";
+  let userOrdersHistory = [];
+  let allOrdersList = [];
+  let activeOrderFilter = "today";
+  let currentLang = "hi";
+  let busy = false;
+  let unsubscribeRates = null;
+  let unsubscribeRateHistory = null;
+  let unsubscribeOrders = null;
 
-    const defaultMilkTypes = ["Cow Milk", "Buffalo Milk", "Toned Milk", "Goat Milk", "Paneer Milk"];
-    let milkTypes = [...defaultMilkTypes];
-    let milkRates = { "Cow Milk": 0, "Buffalo Milk": 0, "Toned Milk": 0, "Goat Milk": 0, "Paneer Milk": 0 };
-    let rateHistory = [];
-    let selectedShift = "Morning";
-    let previousNetBalance = 0;
-    let userOrdersHistory = [];
-    let allOrdersList = [];
-    let activeOrderFilter = 'today';
-
-    const todayStr = new Date().toISOString().split('T')[0];
-    document.getElementById('orderDate').value = todayStr;
-    document.getElementById('submittingDate').value = todayStr;
-    document.getElementById('effectiveDate').value = todayStr;
-
-    function getRateForOrderDate(orderDateStr, milkType) {
-        if (!rateHistory || rateHistory.length === 0) {
-            return parseFloat(milkRates[milkType]) || 0;
-        }
-        const sorted = [...rateHistory].sort((a, b) => {
-            if (a.effectiveDate === b.effectiveDate) return (a.timestamp || 0) - (b.timestamp || 0);
-            return a.effectiveDate.localeCompare(b.effectiveDate);
-        });
-        let applicableRate = parseFloat(milkRates[milkType]) || 0;
-        for (const entry of sorted) {
-            if (entry.effectiveDate <= orderDateStr && entry.rates && entry.rates[milkType] !== undefined) {
-                applicableRate = parseFloat(entry.rates[milkType]) || 0;
-            }
-        }
-        return applicableRate;
+  const translations = {
+    hi: {
+      appTitle:"पीके एंटरप्राइजेज सुधा मिल्क डिस्ट्रीब्यूटर", toggleText:"English", loginHeading:"लॉगिन / रजिस्टर",
+      adminNote:"Admin लॉगिन के लिए Firebase में पहले से बनाया गया Admin अकाउंट इस्तेमाल करें।", userLogin:"User Login", adminLogin:"Admin Login", signupBtn:"नया अकाउंट बनाएं (Sign Up)",
+      historyBtn:"हिस्ट्री देखें", logoutBtn:"Logout", placeOrderHeading:"ऑर्डर दर्ज करें", selectDate:"तारीख चुनें:", shiftLabel:"शिफ्ट:", morningShift:"मॉर्निंग शिफ्ट", eveningShift:"इवनिंग शिफ्ट",
+      milkListLabel:"मिल्क टाइप और मात्रा (लीटर में):", prevBalanceLabel:"पिछला बकाया / एडवांस:", todayPayableLabel:"आज का पेबल अमाउंट:", netBalanceLabel:"कुल नेट बैलेंस (आज सहित):",
+      submittingAmtLabel:"जमा राशि (₹):", submittingDateLabel:"जमा तारीख:", paymentModeLabel:"पेमेंट मोड:", submitOrderBtn:"ऑर्डर सबमिट करें", historyHeading:"ऑर्डर और पेमेंट हिस्ट्री", backBtn:"वापस जाएं", due:"बकाया (Due)", adv:"एडवांस (Advance)", clear:"हिसाब क्लियर"
+    },
+    en: {
+      appTitle:"PK Enterprises Sudha Milk Distributor", toggleText:"हिंदी", loginHeading:"Login / Register",
+      adminNote:"Use the Admin account already created in Firebase Authentication.", userLogin:"User Login", adminLogin:"Admin Login", signupBtn:"Sign Up (New Customer)",
+      historyBtn:"View History", logoutBtn:"Logout", placeOrderHeading:"Place Order", selectDate:"Select Date:", shiftLabel:"Shift:", morningShift:"Morning Shift", eveningShift:"Evening Shift",
+      milkListLabel:"Milk Type & Quantity (Liters):", prevBalanceLabel:"Previous Balance:", todayPayableLabel:"Today's Payable Amount:", netBalanceLabel:"Total Net Balance:",
+      submittingAmtLabel:"Submitting Amount (₹):", submittingDateLabel:"Submitting Date:", paymentModeLabel:"Payment Mode:", submitOrderBtn:"Submit Order", historyHeading:"Order & Payment History", backBtn:"Back", due:"Due", adv:"Advance", clear:"Cleared"
     }
+  };
 
-    function renderMilkList() {
-        const container = document.getElementById('milkListContainer');
-        if (!container) return;
-        const orderDateVal = document.getElementById('orderDate').value || todayStr;
-        let html = '';
-        milkTypes.forEach((type, idx) => {
-            const existingVal = document.getElementById(`qty_${idx}`)?.value || '';
-            const rate = getRateForOrderDate(orderDateVal, type);
-            html += `
-                <div class="milk-row">
-                    <div>
-                        <span class="milk-name">${type}</span>
-                        <span class="milk-rate">₹${rate} / L</span>
-                    </div>
-                    <input type="number" id="qty_${idx}" class="milk-qty-input"
-                           placeholder="0.0" step="any" min="0" value="${existingVal}" oninput="calculateTotal()">
-                </div>
-            `;
-        });
-        container.innerHTML = html;
-    }
+  function localDateString(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  const todayStr = localDateString();
+  $("orderDate").value = todayStr;
+  $("submittingDate").value = todayStr;
+  $("effectiveDate").value = todayStr;
 
-    window.onOrderContextChange = () => {
-        renderMilkList();
-        calculateTotal();
+  function setBusy(value) {
+    busy = value;
+    $("submitOrderBtn").disabled = value;
+    $("saveRatesBtn").disabled = value;
+    $("userLoginBtn").disabled = value;
+    $("adminLoginBtn").disabled = value;
+    $("signupBtn").disabled = value;
+  }
+  function showMessage(id, message, type = "error") {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = message || "";
+    el.className = type === "success" ? "success" : "error";
+  }
+  function friendlyError(error) {
+    const code = error?.code || "";
+    const messages = {
+      "auth/invalid-credential":"Email या Password गलत है।",
+      "auth/user-not-found":"यह अकाउंट नहीं मिला।",
+      "auth/wrong-password":"Password गलत है।",
+      "auth/email-already-in-use":"इस Email से अकाउंट पहले से मौजूद है।",
+      "auth/weak-password":"Password कम से कम 6 अक्षरों का होना चाहिए।",
+      "auth/invalid-email":"कृपया सही Email दर्ज करें।",
+      "auth/too-many-requests":"बहुत बार कोशिश हुई है। कुछ देर बाद दोबारा प्रयास करें।",
+      "PERMISSION_DENIED":"Firebase Database Rules ने इस कार्रवाई की अनुमति नहीं दी। Rules और Admin UID जाँचें।"
     };
-
-    window.selectShift = (shift) => {
-        selectedShift = shift;
-        document.getElementById('btnMorning').classList.toggle('active', shift === 'Morning');
-        document.getElementById('btnEvening').classList.toggle('active', shift === 'Evening');
-    };
-
-    function formatBalance(val) {
-        const t = translations[currentLang];
-        if (val > 0.01) return `<span class="due-text">₹${val.toFixed(2)} (${t.due})</span>`;
-        if (val < -0.01) return `<span class="adv-text">₹${Math.abs(val).toFixed(2)} (${t.adv})</span>`;
-        return `<span>₹0.00 (${t.clear})</span>`;
-    }
-
-    window.calculateTotal = () => {
-        const orderDateVal = document.getElementById('orderDate').value || todayStr;
-        let todayPayable = 0;
-        milkTypes.forEach((type, idx) => {
-            const inputEl = document.getElementById(`qty_${idx}`);
-            const qty = inputEl ? (parseFloat(inputEl.value) || 0) : 0;
-            const rate = getRateForOrderDate(orderDateVal, type);
-            todayPayable += qty * rate;
-        });
-
-        const submitted = parseFloat(document.getElementById('submittingAmount').value) || 0;
-        const netTotal = previousNetBalance + todayPayable - submitted;
-
-        document.getElementById('prevBalanceDisplay').innerHTML = formatBalance(previousNetBalance);
-        document.getElementById('payableAmount').innerText = `₹${todayPayable.toFixed(2)}`;
-        document.getElementById('netBalanceDisplay').innerHTML = formatBalance(netTotal);
-    };
-
-    // Load and persist rates securely from Firebase
-    function loadRatesAndHistory() {
-        onValue(ref(db, 'milkConfig'), snapshot => {
-            if (snapshot.exists()) {
-                const cfg = snapshot.val();
-                if (Array.isArray(cfg.types) && cfg.types.length > 0) milkTypes = cfg.types;
-                else milkTypes = [...defaultMilkTypes];
-                
-                if (cfg.rates) milkRates = cfg.rates;
-            } else {
-                milkTypes = [...defaultMilkTypes];
-                milkRates = { "Cow Milk": 0, "Buffalo Milk": 0, "Toned Milk": 0, "Goat Milk": 0, "Paneer Milk": 0 };
-            }
-            renderMilkList();
-            renderAdminMilkTable();
-            calculateTotal();
-        });
-
-        onValue(ref(db, 'rateHistory'), snapshot => {
-            rateHistory = [];
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-                Object.keys(data).forEach(k => rateHistory.push(data[k]));
-            }
-            renderMilkList();
-            calculateTotal();
-        });
-    }
-
-    function loadOrders(uid, isAdmin) {
-        onValue(ref(db, 'orders'), snapshot => {
-            userOrdersHistory = [];
-            allOrdersList = [];
-            let totalPayableAll = 0;
-            let totalSubmittedAll = 0;
-
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-                Object.keys(data).forEach(key => {
-                    const order = { id: key, ...data[key] };
-                    allOrdersList.push(order);
-                    if (!isAdmin && order.userId === uid) {
-                        userOrdersHistory.push(order);
-                        totalPayableAll += parseFloat(order.payableAmount) || 0;
-                        totalSubmittedAll += parseFloat(order.submittingAmount) || 0;
-                    }
-                });
-            }
-            if (!isAdmin) {
-                previousNetBalance = totalPayableAll - totalSubmittedAll;
-                calculateTotal();
-                renderHistory();
-            } else {
-                renderAdminOrders();
-            }
-        });
-    }
-
-    function renderHistory() {
-        const container = document.getElementById('historyListContainer');
-        if (!userOrdersHistory.length) {
-            container.innerHTML = `<p style="text-align:center; color:#666;">${currentLang === 'hi' ? 'अभी कोई ऑर्डर नहीं है।' : 'No orders found yet.'}</p>`;
-            return;
-        }
-        const sorted = [...userOrdersHistory].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        container.innerHTML = sorted.map(o => {
-            const itemsList = o.items ? Object.entries(o.items).map(([k, v]) => `${k}: ${v}L`).join(', ') : '-';
-            return `
-                <div class="history-card">
-                    <div class="history-header">
-                        <span>📅 ${o.orderDate || ''} (${o.shift || ''})</span>
-                        <span>${o.paymentMode || ''}</span>
-                    </div>
-                    <div><strong>Items:</strong> ${itemsList}</div>
-                    <div><strong>Payable:</strong> ₹${(o.payableAmount || 0).toFixed(2)} | <strong>Submitted:</strong> ₹${(o.submittingAmount || 0).toFixed(2)}</div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    window.showHistory = () => {
-        document.getElementById('orderFormView').classList.add('hidden');
-        document.getElementById('historyView').classList.remove('hidden');
-        renderHistory();
-    };
-
-    window.hideHistory = () => {
-        document.getElementById('historyView').classList.add('hidden');
-        document.getElementById('orderFormView').classList.remove('hidden');
-    };
-
-    function renderAdminMilkTable() {
-        const tbody = document.getElementById('adminMilkTableBody');
-        if (!tbody) return;
-        tbody.innerHTML = '';
-        milkTypes.forEach((type, idx) => {
-            const rate = milkRates[type] || 0;
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><input type="text" id="admin_name_${idx}" value="${type}"></td>
-                <td><input type="number" id="admin_rate_${idx}" value="${rate}" step="any" min="0" style="width:90px;"></td>
-                <td><button type="button" class="mini-btn btn-red" onclick="removeMilkField(${idx})">Delete</button></td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    window.addNewMilkField = () => {
-        const defaultNames = ["Cow Milk", "Buffalo Milk", "Toned Milk", "Goat Milk", "Paneer Milk"];
-        let nextName = `New Milk ${milkTypes.length + 1}`;
-        for (const d of defaultNames) {
-            if (!milkTypes.includes(d)) {
-                nextName = d;
-                break;
-            }
-        }
-        milkTypes.push(nextName);
-        milkRates[nextName] = 0;
-        renderAdminMilkTable();
-        renderMilkList();
-    };
-
-    window.removeMilkField = (idx) => {
-        const typeToRemove = milkTypes[idx];
-        if (confirm(`Remove ${typeToRemove}?`)) {
-            milkTypes.splice(idx, 1);
-            delete milkRates[typeToRemove];
-            renderAdminMilkTable();
-            renderMilkList();
-        }
-    };
-
-    // Correctly saving both types and base rates to db
-    window.saveAllRatesWithEffectiveDate = () => {
-        const effDate = document.getElementById('effectiveDate').value || todayStr;
-        const newTypes = [];
-        const newRates = {};
-
-        milkTypes.forEach((oldType, idx) => {
-            const nameEl = document.getElementById(`admin_name_${idx}`);
-            const rateEl = document.getElementById(`admin_rate_${idx}`);
-            const name = (nameEl ? nameEl.value : oldType).trim();
-            const rate = rateEl ? parseFloat(rateEl.value) || 0 : 0;
-            if (name) {
-                newTypes.push(name);
-                newRates[name] = rate;
-            }
-        });
-
-        milkTypes = newTypes;
-        milkRates = newRates;
-
-        // Persist globally
-        set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates });
-        push(ref(db, 'rateHistory'), {
-            effectiveDate: effDate,
-            rates: { ...milkRates },
-            timestamp: Date.now()
-        }).then(() => {
-            document.getElementById('rateStatus').innerText = `Rates saved! Effective: ${effDate}`;
-            renderMilkList();
-            renderAdminMilkTable();
-            calculateTotal();
-            setTimeout(() => document.getElementById('rateStatus').innerText = "", 3000);
-        });
-    };
-
-    window.toggleAdminView = (view) => {
-        document.getElementById('adminRatesView').classList.toggle('hidden', view !== 'rates');
-        document.getElementById('adminOrdersView').classList.toggle('hidden', view !== 'orders');
-        if (view === 'orders') renderAdminOrders();
-    };
-
-    window.setOrderFilter = (filterKey) => {
-        activeOrderFilter = filterKey;
-        ['today', 'yesterday', 'week', 'month'].forEach(k => {
-            document.getElementById(`flt_${k}`).classList.toggle('active', k === filterKey);
-        });
-        renderAdminOrders();
-    };
-
-    function getFilteredOrders() {
-        const now = new Date();
-        const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const startYesterday = new Date(startToday);
-        startYesterday.setDate(startYesterday.getDate() - 1);
-        const startWeek = new Date(startToday);
-        startWeek.setDate(startWeek.getDate() - 7);
-        const startMonth = new Date(startToday);
-        startMonth.setDate(startMonth.getDate() - 30);
-
-        return allOrdersList.filter(o => {
-            if (!o.orderDate) return false;
-            const [y, m, d] = o.orderDate.split('-').map(Number);
-            const od = new Date(y, (m || 1) - 1, d || 1);
-            if (activeOrderFilter === 'today') return od.getTime() === startToday.getTime();
-            if (activeOrderFilter === 'yesterday') return od.getTime() === startYesterday.getTime();
-            if (activeOrderFilter === 'week') return od >= startWeek;
-            if (activeOrderFilter === 'month') return od >= startMonth;
-            return true;
-        }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-    }
-
-    function renderAdminOrders() {
-        const container = document.getElementById('adminOrdersContainer');
-        const summary = document.getElementById('adminOrdersSummary');
-        if (!container || !summary) return;
-
-        const filtered = getFilteredOrders();
-        let sumPayable = 0;
-        let sumSubmitted = 0;
-        filtered.forEach(o => {
-            sumPayable += parseFloat(o.payableAmount) || 0;
-            sumSubmitted += parseFloat(o.submittingAmount) || 0;
-        });
-
-        summary.innerHTML = `Orders: <strong>${filtered.length}</strong> | Payable: <strong>₹${sumPayable.toFixed(2)}</strong> | Submitted: <strong>₹${sumSubmitted.toFixed(2)}</strong>`;
-
-        if (!filtered.length) {
-            container.innerHTML = `<p style="text-align:center; color:#666;">No orders found for this filter.</p>`;
-            return;
-        }
-        container.innerHTML = filtered.map(o => {
-            const itemsText = o.items ? Object.entries(o.items).map(([k, v]) => `${k}: ${v}L`).join(', ') : '-';
-            return `
-                <div class="history-card">
-                    <div class="history-header">
-                        <span>📅 ${o.orderDate} (${o.shift || 'General'})</span>
-                        <span>${o.email || ''}</span>
-                    </div>
-                    <div><strong>Items:</strong> ${itemsText}</div>
-                    <div><strong>Payable:</strong> ₹${(o.payableAmount || 0).toFixed(2)} | <strong>Submitted:</strong> ₹${(o.submittingAmount || 0).toFixed(2)} (${o.paymentMode || ''})</div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    window.downloadHistoryExcelDump = () => {
-        const sorted = [...allOrdersList].sort((a, b) => (a.orderDate || '').localeCompare(b.orderDate || ''));
-        const headers = ["Order Date", "Shift", "Customer Email", "Items", "Payable Amount", "Submitted Amount", "Submitting Date", "Payment Mode"];
-        const rows = sorted.map(o => {
-            const itemsStr = o.items ? Object.entries(o.items).map(([k, v]) => `${k}:${v}L`).join(' | ') : '';
-            return [
-                o.orderDate || '',
-                o.shift || '',
-                o.email || '',
-                itemsStr,
-                (o.payableAmount || 0).toFixed(2),
-                (o.submittingAmount || 0).toFixed(2),
-                o.submittingDate || '',
-                o.paymentMode || ''
-            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
-        });
-        const csvContent = "\uFEFF" + [headers.join(','), ...rows].join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `PK_Enterprises_Milk_Orders_${todayStr}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-    };
-
-    window.toggleChangePasswordUI = (forceOpen) => {
-        const section = document.getElementById('changePassSection');
-        const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : section.classList.contains('hidden');
-        if (shouldOpen) {
-            section.classList.remove('hidden');
-            section.style.display = 'block';
-        } else {
-            section.classList.add('hidden');
-            section.style.display = 'none';
-            document.getElementById('currentPassInput').value = '';
-            document.getElementById('newPassInput').value = '';
-        }
-        document.getElementById('passMsg').innerText = '';
-    };
-
-    window.changeAdminPassword = async () => {
-        const user = auth.currentUser;
-        const curr = document.getElementById('currentPassInput').value;
-        const next = document.getElementById('newPassInput').value;
-        const msgEl = document.getElementById('passMsg');
-        msgEl.innerText = '';
-
-        if (!user || !curr || next.length < 6) {
-            msgEl.innerText = "Enter current password and new password (min 6 characters).";
-            return;
-        }
-        try {
-            const cred = EmailAuthProvider.credential(user.email, curr);
-            await reauthenticateWithCredential(user, cred);
-            await updatePassword(user, next);
-            alert("Password updated successfully!");
-            toggleChangePasswordUI(false);
-        } catch (err) {
-            msgEl.innerText = err.message;
-        }
-    };
-
-    window.submitOrder = () => {
-        const user = auth.currentUser;
-        if (!user) return;
-        const orderDateVal = document.getElementById('orderDate').value || todayStr;
-        const items = {};
-        let hasItems = false;
-        let todayPayable = 0;
-
-        milkTypes.forEach((type, idx) => {
-            const qty = parseFloat(document.getElementById(`qty_${idx}`).value) || 0;
-            if (qty > 0) {
-                items[type] = qty;
-                todayPayable += qty * getRateForOrderDate(orderDateVal, type);
-                hasItems = true;
-            }
-        });
-
-        const submittingAmount = parseFloat(document.getElementById('submittingAmount').value) || 0;
-        if (!hasItems && submittingAmount <= 0) {
-            alert(currentLang === 'hi' ? "कृपया कम से कम एक दूध की मात्रा या जमा राशि दर्ज करें。" : "Please enter at least one milk quantity or submitting amount.");
-            return;
-        }
-
-        push(ref(db, 'orders'), {
-            userId: user.uid,
-            email: user.email,
-            orderDate: orderDateVal,
-            shift: selectedShift,
-            items,
-            payableAmount: todayPayable,
-            submittingAmount,
-            submittingDate: document.getElementById('submittingDate').value,
-            paymentMode: document.getElementById('paymentMode').value,
-            timestamp: Date.now()
-        }).then(() => {
-            document.getElementById('orderStatus').innerText = currentLang === 'hi' ? "ऑर्डर सफलतापूर्वक सेव हो गया!" : "Order Submitted Successfully!";
-            milkTypes.forEach((_, idx) => { document.getElementById(`qty_${idx}`).value = ''; });
-            document.getElementById('submittingAmount').value = '';
-            calculateTotal();
-            setTimeout(() => document.getElementById('orderStatus').innerText = "", 3000);
-        });
-    };
-
-    window.loginUser = () => {
-        const email = document.getElementById('authEmail').value.trim();
-        const pass = document.getElementById('authPassword').value;
-        document.getElementById('authError').innerText = '';
-        signInWithEmailAndPassword(auth, email, pass)
-            .catch(err => document.getElementById('authError').innerText = err.message);
-    };
-
-    window.signupUser = () => {
-        const email = document.getElementById('authEmail').value.trim();
-        const pass = document.getElementById('authPassword').value;
-        document.getElementById('authError').innerText = '';
-        createUserWithEmailAndPassword(auth, email, pass)
-            .catch(err => document.getElementById('authError').innerText = err.message);
-    };
-
-    window.logoutUser = () => signOut(auth);
-
-    onAuthStateChanged(auth, user => {
-        const passSec = document.getElementById('changePassSection');
-        if (passSec) {
-            passSec.classList.add('hidden');
-            passSec.style.display = 'none';
-        }
-        if (user) {
-            document.getElementById('authSection').classList.add('hidden');
-            loadRatesAndHistory();
-            if (user.email === "admin@distributor.com") {
-                document.getElementById('adminSection').classList.remove('hidden');
-                document.getElementById('customerSection').classList.add('hidden');
-                document.getElementById('adminEmailDisplay').innerText = user.email;
-                loadOrders(user.uid, true);
-            } else {
-                document.getElementById('customerSection').classList.remove('hidden');
-                document.getElementById('adminSection').classList.add('hidden');
-                document.getElementById('userEmailDisplay').innerText = user.email;
-                loadOrders(user.uid, false);
-            }
-        } else {
-            document.getElementById('authSection').classList.remove('hidden');
-            document.getElementById('customerSection').classList.add('hidden');
-            document.getElementById('adminSection').classList.add('hidden');
-        }
+    return messages[code] || error?.message || "कुछ गलत हुआ। कृपया दोबारा प्रयास करें।";
+  }
+  function stopListeners() {
+    [unsubscribeRates, unsubscribeRateHistory, unsubscribeOrders].forEach(unsub => { if (typeof unsub === "function") unsub(); });
+    unsubscribeRates = unsubscribeRateHistory = unsubscribeOrders = null;
+  }
+  function formatMoney(value) {
+    const n = Number(value);
+    return `₹${(Number.isFinite(n) ? n : 0).toFixed(2)}`;
+  }
+  function formatBalance(value) {
+    const n = Number(value) || 0;
+    const t = translations[currentLang];
+    const span = document.createElement("span");
+    span.className = n > 0.009 ? "due" : n < -0.009 ? "advance" : "clear";
+    span.textContent = `${formatMoney(Math.abs(n))} (${n > 0.009 ? t.due : n < -0.009 ? t.adv : t.clear})`;
+    return span;
+  }
+  function getRateForOrderDate(orderDate, milkType) {
+    if (!rateHistory.length) return Number(milkRates[milkType]) || 0;
+    const eligible = [...rateHistory]
+      .filter(item => item.effectiveDate && item.effectiveDate <= orderDate && item.rates && Object.prototype.hasOwnProperty.call(item.rates, milkType))
+      .sort((a,b) => a.effectiveDate.localeCompare(b.effectiveDate) || (Number(a.timestamp)||0) - (Number(b.timestamp)||0));
+    if (!eligible.length) return 0;
+    return Math.max(0, Number(eligible[eligible.length - 1].rates[milkType]) || 0);
+  }
+  function collectQuantityValues() {
+    const values = {};
+    document.querySelectorAll(".milk-qty-input").forEach(input => { values[input.dataset.milkType] = input.value; });
+    return values;
+  }
+  function renderMilkList() {
+    const container = $("milkListContainer");
+    if (!container) return;
+    const oldValues = collectQuantityValues();
+    container.replaceChildren();
+    const orderDate = $("orderDate").value || todayStr;
+    milkTypes.forEach(type => {
+      const row = document.createElement("div"); row.className = "milk-row";
+      const info = document.createElement("div");
+      const name = document.createElement("span"); name.className = "milk-name"; name.textContent = type;
+      const rate = document.createElement("span"); rate.className = "milk-rate"; rate.textContent = `${formatMoney(getRateForOrderDate(orderDate,type))} / L`;
+      info.append(name, rate);
+      const input = document.createElement("input"); input.type = "number"; input.min = "0"; input.max = "100000"; input.step = "0.001"; input.inputMode = "decimal"; input.placeholder = "0.0"; input.className = "milk-qty-input"; input.dataset.milkType = type; input.value = oldValues[type] || "";
+      input.addEventListener("input", calculateTotal);
+      row.append(info, input); container.append(row);
     });
-</script>
-</body>
-</html>
+    updateRateNotice();
+  }
+  function updateRateNotice() {
+    const date = $("orderDate").value || todayStr;
+    const notice = $("rateNotice");
+    const noRate = rateHistory.length && milkTypes.some(type => !rateHistory.some(item => item.effectiveDate <= date && item.rates && Object.prototype.hasOwnProperty.call(item.rates,type)));
+    notice.textContent = noRate ? "चुनी गई तारीख के लिए कुछ Milk Types का Rate History में उपलब्ध नहीं है। सही पुराना Rate Admin से सेट करें; शून्य Rate पर Order सेव न करें।" : "";
+    notice.classList.toggle("hidden", !noRate);
+  }
+  function isOrderBeforeContext(order, selectedDate, selectedShift) {
+    const orderDate = String(order.orderDate || "");
+    if (orderDate < selectedDate) return true;
+    if (orderDate > selectedDate) return false;
+    return selectedShift === "Evening" && order.shift === "Morning";
+  }
+  function getOrderPayable(order) {
+    if (order && order.payableAmount !== undefined && order.payableAmount !== null && order.payableAmount !== "") {
+      const stored = Number(order.payableAmount);
+      return Number.isFinite(stored) ? Math.max(0,stored) : 0;
+    }
+    const items = order && order.items && typeof order.items === "object" ? order.items : {};
+    const snapshot = order && order.rateSnapshot && typeof order.rateSnapshot === "object" ? order.rateSnapshot : null;
+    let total = 0;
+    for (const [type,quantityValue] of Object.entries(items)) {
+      const quantity = Number(quantityValue);
+      const rate = snapshot && Object.prototype.hasOwnProperty.call(snapshot, type)
+        ? Number(snapshot[type])
+        : getRateForOrderDate(String(order.orderDate || ""),type);
+      if (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(rate) && rate >= 0) total += quantity * rate;
+    }
+    return Number(total.toFixed(2));
+  }
+  function calculatePreviousBalance(selectedDate, selectedShift) {
+    let balance = 0;
+    for (const order of userOrdersHistory) {
+      const before = isOrderBeforeContext(order, selectedDate, selectedShift);
+      if (before) balance += getOrderPayable(order);
+      const payment = Number(order.submittingAmount) || 0;
+      const paymentDate = String(order.submittingDate || "");
+      if (payment > 0 && paymentDate) {
+        if (paymentDate < selectedDate || (paymentDate === selectedDate && before)) balance -= payment;
+      }
+    }
+    return balance;
+  }
+  function calculateTotal() {
+    const orderDate = $("orderDate").value || todayStr;
+    let payable = 0;
+    document.querySelectorAll(".milk-qty-input").forEach(input => {
+      const qty = Number(input.value);
+      const rate = getRateForOrderDate(orderDate, input.dataset.milkType);
+      if (Number.isFinite(qty) && qty > 0) payable += qty * rate;
+    });
+    const previous = calculatePreviousBalance(orderDate, selectedShift);
+    const submitted = Math.max(0, Number($("submittingAmount").value) || 0);
+    const submissionDate = $("submittingDate").value;
+    const appliedSubmission = submissionDate && submissionDate <= orderDate ? submitted : 0;
+    $("prevBalanceDisplay").replaceChildren(formatBalance(previous));
+    $("payableAmount").textContent = formatMoney(payable);
+    $("netBalanceDisplay").replaceChildren(formatBalance(previous + payable - appliedSubmission));
+  }
+  function selectShift(shift) {
+    selectedShift = shift;
+    $("btnMorning").classList.toggle("active", shift === "Morning");
+    $("btnEvening").classList.toggle("active", shift === "Evening");
+    calculateTotal();
+  }
+
+  function flattenOrders(snapshotValue) {
+    const unique = new Map();
+    if (!snapshotValue || typeof snapshotValue !== "object") return [];
+    for (const [key, value] of Object.entries(snapshotValue)) {
+      if (!value || typeof value !== "object") continue;
+      if (Object.prototype.hasOwnProperty.call(value, "userId")) {
+        const record = { id:key, ...value, legacy:true };
+        unique.set(`${record.userId}/${record.id}`,record);
+      } else {
+        for (const [orderId, orderValue] of Object.entries(value)) {
+          if (orderValue && typeof orderValue === "object" && orderValue.userId) {
+            const record = { id:orderId, ...orderValue, userId:orderValue.userId, legacy:false };
+            unique.set(`${record.userId}/${record.id}`,record);
+          }
+        }
+      }
+    }
+    return Array.from(unique.values());
+  }
+  function loadRatesAndHistory() {
+    if (!db) return;
+    if (unsubscribeRates) unsubscribeRates();
+    if (unsubscribeRateHistory) unsubscribeRateHistory();
+    unsubscribeRates = onValue(ref(db,"milkConfig"), snapshot => {
+      const cfg = snapshot.val() || {};
+      if (Array.isArray(cfg.types) && cfg.types.length) milkTypes = cfg.types.filter(x => typeof x === "string");
+      else milkTypes = [...defaultMilkTypes];
+      milkRates = cfg.rates && typeof cfg.rates === "object" ? cfg.rates : {};
+      renderMilkList(); renderAdminMilkTable(); calculateTotal();
+    }, error => showMessage("rateStatus", friendlyError(error)));
+    unsubscribeRateHistory = onValue(ref(db,"rateHistory"), snapshot => {
+      const data = snapshot.val() || {};
+      rateHistory = Object.values(data).filter(x => x && typeof x === "object" && x.effectiveDate && x.rates);
+      rateHistory.sort((a,b) => a.effectiveDate.localeCompare(b.effectiveDate));
+      renderMilkList(); calculateTotal();
+    }, error => showMessage("rateStatus", friendlyError(error)));
+  }
+  function loadOrders(user) {
+    if (!db) return;
+    if (unsubscribeOrders) unsubscribeOrders();
+    const path = user.uid === ADMIN_UID && ADMIN_UID !== "PASTE_ADMIN_UID_HERE" ? "orders" : `orders/${user.uid}`;
+    unsubscribeOrders = onValue(ref(db,path), snapshot => {
+      if (user.uid === ADMIN_UID && ADMIN_UID !== "PASTE_ADMIN_UID_HERE") {
+        allOrdersList = flattenOrders(snapshot.val());
+        userOrdersHistory = [];
+        renderAdminOrders();
+      } else {
+        const value = snapshot.val() || {};
+        userOrdersHistory = Object.entries(value).filter(([,o]) => o && typeof o === "object").map(([id,o]) => ({ id, ...o }));
+        userOrdersHistory.sort((a,b) => (Number(a.timestamp)||0) - (Number(b.timestamp)||0));
+        calculateTotal(); renderHistory();
+      }
+    }, error => {
+      showMessage("orderStatus", friendlyError(error));
+      showMessage("adminOrdersSummary", friendlyError(error));
+    });
+  }
+
+  function appendTextLine(parent, label, value) {
+    const line = document.createElement("div");
+    const strong = document.createElement("strong"); strong.textContent = `${label}: `;
+    const span = document.createElement("span"); span.textContent = value == null ? "" : String(value);
+    line.append(strong, span); parent.append(line);
+  }
+  function createOrderCard(order, includeEmail) {
+    const card = document.createElement("div"); card.className = "card";
+    const head = document.createElement("div"); head.className = "card-head";
+    const left = document.createElement("span"); left.textContent = `📅 ${order.orderDate || "-"} (${order.shift || "-"})`;
+    const right = document.createElement("span"); right.textContent = includeEmail ? (order.email || order.userId || "") : (order.paymentMode || "");
+    head.append(left,right); card.append(head);
+    const items = order.items && typeof order.items === "object" ? Object.entries(order.items).map(([k,v]) => `${k}: ${v} L`).join(", ") : "-";
+    appendTextLine(card,"Items",items);
+    appendTextLine(card,"Payable",formatMoney(getOrderPayable(order)));
+    appendTextLine(card,"Submitted",`${formatMoney(order.submittingAmount)}${order.submittingDate ? ` (${order.submittingDate})` : ""}`);
+    if (includeEmail) appendTextLine(card,"Payment Mode",order.paymentMode || "-");
+    if (order.legacy) appendTextLine(card,"Record", "Legacy order (old database structure)");
+    return card;
+  }
+  function renderHistory() {
+    const container = $("historyListContainer");
+    container.replaceChildren();
+    if (!userOrdersHistory.length) {
+      const p = document.createElement("p"); p.className = "muted"; p.textContent = "अभी कोई ऑर्डर नहीं है।"; container.append(p); return;
+    }
+    [...userOrdersHistory].sort((a,b) => (Number(b.timestamp)||0) - (Number(a.timestamp)||0)).forEach(order => container.append(createOrderCard(order,false)));
+  }
+  function showHistory(show) {
+    $("orderFormView").classList.toggle("hidden",show);
+    $("historyView").classList.toggle("hidden",!show);
+    if (show) renderHistory();
+  }
+  function renderAdminMilkTable() {
+    const tbody = $("adminMilkTableBody"); if (!tbody) return;
+    tbody.replaceChildren();
+    milkTypes.forEach((type,index) => {
+      const tr = document.createElement("tr");
+      const nameCell = document.createElement("td"); const nameInput = document.createElement("input"); nameInput.type = "text"; nameInput.maxLength = 40; nameInput.id = `admin_name_${index}`; nameInput.value = type; nameCell.append(nameInput);
+      const rateCell = document.createElement("td"); const rateInput = document.createElement("input"); rateInput.type = "number"; rateInput.min = "0"; rateInput.max = "100000"; rateInput.step = "0.01"; rateInput.id = `admin_rate_${index}`; rateInput.value = Number(milkRates[type]) || 0; rateCell.append(rateInput);
+      const actionCell = document.createElement("td"); const del = document.createElement("button"); del.type = "button"; del.className = "btn-small btn-red"; del.textContent = "Delete"; del.addEventListener("click",() => removeMilkField(index)); actionCell.append(del);
+      tr.append(nameCell,rateCell,actionCell); tbody.append(tr);
+    });
+  }
+  function addNewMilkField() {
+    let n = 1; let name = "New Milk 1";
+    while (milkTypes.some(x => x.toLowerCase() === name.toLowerCase())) { n++; name = `New Milk ${n}`; }
+    milkTypes.push(name); milkRates[name] = 0; renderAdminMilkTable(); renderMilkList();
+  }
+  function removeMilkField(index) {
+    const name = milkTypes[index]; if (!name) return;
+    if (!confirm(`Remove ${name}? This will not delete old orders.`)) return;
+    milkTypes.splice(index,1); delete milkRates[name]; renderAdminMilkTable(); renderMilkList(); calculateTotal();
+  }
+  async function saveAllRates() {
+    if (!db) { showMessage("rateStatus","Realtime Database URL सेट करें।"); return; }
+    const effectiveDate = $("effectiveDate").value;
+    if (!effectiveDate) { showMessage("rateStatus","कृपया Effective Date चुनें।"); return; }
+    const newTypes = []; const newRates = {}; const seen = new Set();
+    for (let i=0;i<milkTypes.length;i++) {
+      const name = $(`admin_name_${i}`)?.value.trim() || "";
+      const rawRate = $(`admin_rate_${i}`)?.value;
+      const rate = Number(rawRate);
+      if (!name || name.length > 40 || /[.#$\[\]/]/.test(name)) { showMessage("rateStatus","Milk Type का नाम खाली/बहुत लंबा है या उसमें Firebase के लिए प्रतिबंधित चिन्ह हैं।"); return; }
+      const key = name.toLowerCase();
+      if (seen.has(key)) { showMessage("rateStatus","Duplicate Milk Type नाम नहीं रख सकते।"); return; }
+      if (rawRate === "" || !Number.isFinite(rate) || rate < 0 || rate > 100000) { showMessage("rateStatus",`कृपया ${name} का सही Rate दर्ज करें।`); return; }
+      seen.add(key); newTypes.push(name); newRates[name] = rate;
+    }
+    if (!newTypes.length) { showMessage("rateStatus","कम से कम एक Milk Type होना चाहिए।"); return; }
+    setBusy(true);
+    try {
+      const historyRecord = { effectiveDate, rates:newRates, timestamp:Date.now() };
+      const changes = { milkConfig:{ types:newTypes, rates:newRates, updatedAt:Date.now() }, [`rateHistory/${effectiveDate}`]:historyRecord };
+      await update(ref(db),changes);
+      milkTypes = newTypes; milkRates = newRates;
+      showMessage("rateStatus",`Rates सफलतापूर्वक सेव हुए। Effective Date: ${effectiveDate}`,"success");
+      renderAdminMilkTable(); renderMilkList(); calculateTotal();
+    } catch (error) { showMessage("rateStatus",friendlyError(error)); }
+    finally { setBusy(false); }
+  }
+
+  function dateMinusDays(days) { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-days); return localDateString(d); }
+  function getFilteredOrders() {
+    const today = todayStr; const yesterday = dateMinusDays(1); const weekStart = dateMinusDays(7); const monthStart = dateMinusDays(30);
+    return allOrdersList.filter(order => {
+      const date = String(order.orderDate || "");
+      if (!date) return false;
+      if (activeOrderFilter === "today") return date === today;
+      if (activeOrderFilter === "yesterday") return date === yesterday;
+      if (activeOrderFilter === "week") return date >= weekStart && date <= today;
+      if (activeOrderFilter === "month") return date >= monthStart && date <= today;
+      return activeOrderFilter === "all";
+    }).sort((a,b) => (Number(b.timestamp)||0) - (Number(a.timestamp)||0));
+  }
+  function renderAdminOrders() {
+    const container = $("adminOrdersContainer"); const summary = $("adminOrdersSummary");
+    if (!container || !summary) return;
+    const filtered = getFilteredOrders();
+    const totalPayable = filtered.reduce((s,o) => s + getOrderPayable(o),0);
+    const totalSubmitted = filtered.reduce((s,o) => s + (Number(o.submittingAmount)||0),0);
+    summary.textContent = `Orders: ${filtered.length} | Payable: ${formatMoney(totalPayable)} | Submitted: ${formatMoney(totalSubmitted)} | Balance: ${formatMoney(totalPayable-totalSubmitted)}`;
+    container.replaceChildren();
+    if (!filtered.length) { const p=document.createElement("p"); p.className="muted"; p.textContent="इस अवधि में कोई Order नहीं मिला।"; container.append(p); return; }
+    filtered.forEach(order => container.append(createOrderCard(order,true)));
+  }
+  function setOrderFilter(filter) {
+    activeOrderFilter = filter;
+    document.querySelectorAll("[data-filter]").forEach(button => button.classList.toggle("active",button.dataset.filter===filter));
+    renderAdminOrders();
+  }
+  function csvSafe(value) {
+    let text = String(value ?? "");
+    if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g,'""')}"`;
+  }
+  async function migrateLegacyOrders() {
+    const user = auth.currentUser;
+    if (!user || user.uid !== ADMIN_UID || ADMIN_UID === "PASTE_ADMIN_UID_HERE") {
+      showMessage("migrationStatus","केवल कॉन्फ़िगर किया गया Admin यह काम कर सकता है।"); return;
+    }
+    const legacy = allOrdersList.filter(order => order.legacy);
+    if (!legacy.length) { showMessage("migrationStatus","Import करने के लिए कोई पुराना Order नहीं मिला।","success"); return; }
+    if (!confirm(`${legacy.length} पुराने Order सुरक्षित Customer History में Import किए जाएंगे। आगे बढ़ें?`)) return;
+    setBusy(true); showMessage("migrationStatus","पुरानी History Import हो रही है...","success");
+    let imported = 0; let skipped = 0;
+    try {
+      for (const old of legacy) {
+        const uid = String(old.userId || "");
+        const shift = old.shift === "Evening" ? "Evening" : old.shift === "Morning" ? "Morning" : "";
+        const mode = old.paymentMode === "Offline" ? "Offline" : old.paymentMode === "Online" ? "Online" : "";
+        if (!uid || !shift || !mode || !old.orderDate) { skipped++; continue; }
+        const copied = {
+          userId:uid, email:String(old.email || ""), orderDate:String(old.orderDate), shift,
+          items:old.items && typeof old.items === "object" ? old.items : {},
+          payableAmount:Math.max(0,Number(old.payableAmount)||0),
+          submittingAmount:Math.max(0,Number(old.submittingAmount)||0),
+          submittingDate:String(old.submittingDate || ""), paymentMode:mode,
+          timestamp:Number(old.timestamp)||Date.now(), appVersion:2, migratedFromLegacy:true
+        };
+        await set(ref(db,`orders/${uid}/${old.id}`),copied);
+        imported++;
+      }
+      showMessage("migrationStatus",`Import पूरा हुआ। Imported: ${imported}, Skipped: ${skipped}. पुराने Root Records सुरक्षित रखे गए हैं।`,"success");
+    } catch (error) {
+      showMessage("migrationStatus",`Import बीच में रुक गया। Imported: ${imported}. Error: ${friendlyError(error)}`);
+    } finally { setBusy(false); }
+  }
+  function downloadCsv() {
+    const rows = [["Order Date","Shift","Customer Email","User ID","Items","Payable Amount","Submitted Amount","Submitting Date","Payment Mode"]];
+    [...allOrdersList].sort((a,b) => String(a.orderDate||"").localeCompare(String(b.orderDate||""))).forEach(order => {
+      const items = order.items && typeof order.items === "object" ? Object.entries(order.items).map(([k,v]) => `${k}:${v}L`).join(" | ") : "";
+      rows.push([order.orderDate,order.shift,order.email,order.userId,items,getOrderPayable(order).toFixed(2),Number(order.submittingAmount||0).toFixed(2),order.submittingDate,order.paymentMode]);
+    });
+    const csv = "\uFEFF" + rows.map(row => row.map(csvSafe).join(",")).join("\r\n");
+    const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob); const link = document.createElement("a");
+    link.href=url; link.download=`PK_Enterprises_Milk_Orders_${todayStr}.csv`;
+    document.body.append(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function togglePasswordSection(show) {
+    $("changePassSection").classList.toggle("hidden",!show);
+    if (!show) { $("currentPassInput").value=""; $("newPassInput").value=""; }
+    showMessage("passMsg","");
+  }
+  async function changeAdminPassword() {
+    const user = auth.currentUser; const current = $("currentPassInput").value; const next = $("newPassInput").value;
+    if (!user || user.uid !== ADMIN_UID || ADMIN_UID === "PASTE_ADMIN_UID_HERE") { showMessage("passMsg","केवल कॉन्फ़िगर किया गया Admin Password बदल सकता है।"); return; }
+    if (!current || next.length < 8) { showMessage("passMsg","Current Password दर्ज करें और नया Password कम से कम 8 अक्षरों का रखें।"); return; }
+    try {
+      const credential = EmailAuthProvider.credential(user.email,current);
+      await reauthenticateWithCredential(user,credential);
+      await updatePassword(user,next);
+      showMessage("passMsg","Password सफलतापूर्वक बदल गया।","success");
+      setTimeout(()=>togglePasswordSection(false),1000);
+    } catch (error) { showMessage("passMsg",friendlyError(error)); }
+  }
+
+  async function loginUser(expectedRole) {
+    const email = $("authEmail").value.trim(); const password = $("authPassword").value;
+    showMessage("authError","");
+    if (!db) { showMessage("authError","पहले कोड में DATABASE_URL सेट करें।"); return; }
+    if (!email || !password) { showMessage("authError","Email और Password दोनों दर्ज करें।"); return; }
+    setBusy(true);
+    try {
+      const credential = await signInWithEmailAndPassword(auth,email,password);
+      const isAdmin = ADMIN_UID !== "PASTE_ADMIN_UID_HERE" && credential.user.uid === ADMIN_UID;
+      if (expectedRole === "admin" && !isAdmin) {
+        await signOut(auth); showMessage("authError","यह Admin अकाउंट नहीं है। सही Admin UID और अकाउंट जाँचें।");
+      } else if (expectedRole === "user" && isAdmin) {
+        await signOut(auth); showMessage("authError","यह Admin अकाउंट है। कृपया Admin Login चुनें।");
+      }
+    } catch (error)
