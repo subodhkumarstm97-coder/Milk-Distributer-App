@@ -40,7 +40,7 @@
         .col { flex: 1; }
         .btn-submit { width: 100%; background: #007bff; color: white; border: none; padding: 12px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 14px; }
         .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-        .hidden { display: none; }
+        .hidden { display: none !important; } /* CHANGED: !important - popup/modal ab load par hide rahega */
         .error-msg { color: red; font-size: 13px; margin-top: 6px; }
         .history-card { border: 1px solid #ddd; border-radius: 6px; padding: 10px; margin-bottom: 10px; background: #fcfcfc; font-size: 13px; }
         .history-header { display: flex; justify-content: space-between; font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 4px; margin-bottom: 6px; }
