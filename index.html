@@ -680,27 +680,46 @@
         }).join('');
     }
 
+    // CHANGED: Excel dump fix - real Excel (.xls) file, error handling, balance column
     window.downloadHistoryExcelDump = () => {
-        const sorted = [...allOrdersList].sort((a, b) => (a.orderDate || '').localeCompare(b.orderDate || ''));
-        const headers = ["Order Date", "Shift", "Customer Email", "Items", "Payable Amount", "Submitted Amount", "Submitting Date", "Payment Mode"];
-        const rows = sorted.map(o => {
-            const itemsStr = o.items ? Object.entries(o.items).map(([k, v]) => `${k}:${v}L`).join(' | ') : '';
-            return [
-                o.orderDate || '', o.shift || '', o.email || '', itemsStr,
-                (o.payableAmount || 0).toFixed(2), (o.submittingAmount || 0).toFixed(2),
-                o.submittingDate || '', o.paymentMode || ''
-            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
-        });
-        const csvContent = "\uFEFF" + [headers.join(','), ...rows].join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `PK_Enterprises_Milk_Orders_${todayStr}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        try {
+            if (!allOrdersList.length) {
+                alert("Abhi koi order history nahi mili (ya data load ho raha hai). Thodi der baad try karein.");
+                return;
+            }
+            const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const sorted = [...allOrdersList].sort((a, b) => (a.orderDate || '').localeCompare(b.orderDate || ''));
+            const headers = ["Order Date", "Shift", "Customer Email", "Items (Qty x Rate = Amount)", "Payable Amount", "Submitted Amount", "Balance (Payable - Submitted)", "Submitting Date", "Payment Mode"];
+            let html = '<html><head><meta charset="UTF-8"></head><body><table border="1"><tr>' + headers.map(h => '<th style="background:#dddddd">' + h + '</th>').join('') + '</tr>';
+            sorted.forEach(o => {
+                const pay = Number(o.payableAmount) || 0;
+                const sub = Number(o.submittingAmount) || 0;
+                const itemsStr = o.items ? Object.entries(o.items).map(([k, v]) => {
+                    const d = o.itemDetails && o.itemDetails[k];
+                    return d ? (k + ': ' + v + 'L x ' + Number(d.rate).toFixed(2) + ' = ' + Number(d.amount).toFixed(2)) : (k + ': ' + v + 'L');
+                }).join(' | ') : '';
+                const cells = [o.orderDate, o.shift, o.email, itemsStr, pay.toFixed(2), sub.toFixed(2), (pay - sub).toFixed(2), o.submittingDate, o.paymentMode];
+                html += '<tr>' + cells.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>';
+            });
+            html += '</table></body></html>';
+            const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const fileName = 'PK_Enterprises_Milk_Orders_' + todayStr + '.xls';
+            if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+                window.navigator.msSaveOrOpenBlob(blob, fileName);
+                return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(() => { document.body.removeChild(link); URL.revokeObjectURL(url); }, 1500);
+            showToast('Excel dump download ho raha hai', 'green');
+        } catch (err) {
+            alert('Excel dump nahi ban paya: ' + err.message);
+        }
     };
 
     window.toggleChangePasswordUI = () => {
@@ -896,3 +915,4 @@
 </script>
 </body>
 </html>
+
