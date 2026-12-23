@@ -251,8 +251,8 @@
     const firebaseConfig = {
         apiKey: "AIzaSyAp4LFUf2lnA_9I_6Sb6EF5deNvwGR3_8Q",
         authDomain: "milk-distributer.firebaseapp.com",
-        // CHANGED: databaseURL added. Firebase Console > Realtime Database me jo URL dikhe wahi yahan daalein
-        databaseURL: "https://milk-distributer-default-rtdb.firebaseio.com",
+        // CHANGED: databaseURL asia-southeast1 region ke URL se update kiya gaya
+        databaseURL: "https://milk-distributer-default-rtdb.asia-southeast1.firebasedatabase.app",
         projectId: "milk-distributer",
         storageBucket: "milk-distributer.firebasestorage.app",
         messagingSenderId: "271053448108",
@@ -264,6 +264,14 @@
     try { getAnalytics(app); } catch (e) {}
     const auth = getAuth(app);
     const db = getDatabase(app);
+
+    // NEW: write ko hang hone se bachata hai - 10 sec me response na mile to error dikhata hai
+    const writeTimeout = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("Database se response nahi mila. firebaseConfig ka databaseURL aur Database Rules check karein.")), 10000))]);
+
+    // NEW: connection check
+    let dbConnected = false;
+    onValue(ref(db, ".info/connected"), snap => { dbConnected = snap.val() === true; });
+    setTimeout(() => { if (!dbConnected) showToast("Database connect nahi ho raha - databaseURL check karein", "red"); }, 10000);
 
     let currentLang = 'hi';
     const translations = {
@@ -572,15 +580,15 @@
         const btn = document.getElementById('saveRatesBtn');
         btn.disabled = true;
         try {
-            await set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates });
-            await push(ref(db, 'rateHistory'), {
+            await writeTimeout(set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates }));
+            await writeTimeout(push(ref(db, 'rateHistory'), {
                 effectiveDate: effDate,
                 rates: { ...milkRates },
                 timestamp: Date.now()
-            });
+            }));
             statusEl.style.color = 'green';
             statusEl.innerText = `Rates saved! Applicable from: ${effDate}`;
-            showToast('Rates saved successfully', 'green');
+            showToast('Saved Successfully', 'green');
             setTimeout(() => statusEl.innerText = "", 4000);
         } catch (err) {
             statusEl.style.color = 'red';
@@ -802,7 +810,7 @@
         isSubmitting = true;
         const btn = document.getElementById('submitOrderBtn');
         btn.disabled = true;
-        push(ref(db, 'orders'), { ...payload, timestamp: Date.now() })
+        writeTimeout(push(ref(db, 'orders'), { ...payload, timestamp: Date.now() }))
             .then(() => {
                 showToast('Successfully Ordered', 'green');   // Green popup
                 milkTypes.forEach((_, idx) => { document.getElementById(`qty_${idx}`).value = ''; });
@@ -838,7 +846,7 @@
         }
         if (!confirm(currentLang === 'hi' ? 'क्या आप लास्ट ऑर्डर कैंसल करना चाहते हैं?' : 'Cancel your last order?')) return;
         try {
-            await remove(ref(db, 'orders/' + last.id));   // database se bhi delete (history se hat jayega)
+            await writeTimeout(remove(ref(db, 'orders/' + last.id)));   // database se bhi delete (history se hat jayega)
             showToast('Order cancelled Successfully', 'red');   // Red popup
         } catch (err) {
             alert('Cancel failed: ' + err.message);
