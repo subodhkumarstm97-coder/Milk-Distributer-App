@@ -75,10 +75,9 @@
         <input type="email" id="authEmail" placeholder="Email">
         <input type="password" id="authPassword" placeholder="Password" style="margin-top:10px;">
         <div id="authError" class="error-msg"></div>
-        <p style="font-size:12px; color:#555;" data-i18n="adminNote">Admin Login केवल admin@distributor.com के लिए है।</p>
         <div class="row-2col">
             <button class="btn-submit" onclick="loginUser()" data-i18n="userLogin">User Login</button>
-            <button class="btn-submit btn-green" onclick="loginUser()" data-i18n="adminLogin">Admin Login</button>
+            <button class="btn-submit btn-green" onclick="loginUser(true)" data-i18n="adminLogin">Admin Login</button>
         </div>
         <button class="btn-submit btn-dark" onclick="signupUser()" data-i18n="signupBtn">नया अकाउंट बनाएं (Sign Up)</button>
     </div>
@@ -264,6 +263,10 @@
     try { getAnalytics(app); } catch (e) {}
     const auth = getAuth(app);
     const db = getDatabase(app);
+    // NEW: Admin UID list - sirf ye 2 UID Admin hain
+    const ADMIN_UIDS = ["BShVyFSxmbga4xMGWi7zsFznb6v1", "Nf85iFYo35W7iEKa06mmg1Kzrgl2"];
+    const isAdminUid = (uid) => ADMIN_UIDS.includes(uid);
+    let adminLoginAttempt = false;   // Admin Login button se login ho raha hai ya nahi
 
     // NEW: write ko hang hone se bachata hai - 10 sec me response na mile to error dikhata hai
     const writeTimeout = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("Database se response nahi mila. firebaseConfig ka databaseURL aur Database Rules check karein.")), 10000))]);
@@ -427,7 +430,7 @@
             } else {
                 milkTypes = [...defaultMilkTypes];
                 milkRates = { "Cow Milk": 0, "Buffalo Milk": 0, "Toned Milk": 0, "Goat Milk": 0, "Paneer Milk": 0 };
-                if (auth.currentUser && auth.currentUser.email === "admin@distributor.com") {
+                if (auth.currentUser && isAdminUid(auth.currentUser.uid)) {
                     set(ref(db, 'milkConfig'), { types: milkTypes, rates: milkRates }).catch(() => {});
                 }
             }
@@ -873,12 +876,14 @@
     };
 
     // Auth
-    window.loginUser = () => {
+    // CHANGED: Admin Login button (loginUser(true)) - UID admin list me na ho to "This id is not Admin Id"
+    window.loginUser = (isAdminLogin) => {
         const email = document.getElementById('authEmail').value.trim();
         const pass = document.getElementById('authPassword').value;
         document.getElementById('authError').innerText = '';
+        adminLoginAttempt = (isAdminLogin === true);
         signInWithEmailAndPassword(auth, email, pass)
-            .catch(err => document.getElementById('authError').innerText = err.message);
+            .catch(err => { adminLoginAttempt = false; document.getElementById('authError').innerText = err.message; });
     };
 
     window.signupUser = () => {
@@ -892,10 +897,18 @@
     window.logoutUser = () => signOut(auth);
 
     onAuthStateChanged(auth, user => {
+        if (user && adminLoginAttempt) {
+            adminLoginAttempt = false;
+            if (!isAdminUid(user.uid)) {
+                signOut(auth);
+                alert("This id is not Admin Id");
+                return;
+            }
+        }
         if (user) {
             document.getElementById('authSection').classList.add('hidden');
             loadRatesAndHistory();
-            if (user.email === "admin@distributor.com") {
+            if (isAdminUid(user.uid)) {
                 document.getElementById('adminSection').classList.remove('hidden');
                 document.getElementById('customerSection').classList.add('hidden');
                 document.getElementById('adminEmailDisplay').innerText = user.email;
