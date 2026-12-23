@@ -79,6 +79,8 @@
             <button class="btn-submit" onclick="loginUser()" data-i18n="userLogin">User Login</button>
             <button class="btn-submit btn-green" onclick="loginUser(true)" data-i18n="adminLogin">Admin Login</button>
         </div>
+        <!-- NEW: Forgot Password link (User aur Admin dono ke liye) -->
+        <p style="text-align:center; margin-top:12px;"><a href="#" onclick="forgotPassword(); return false;" style="color:#007bff; font-size:14px; font-weight:bold; text-decoration:none;">Forgot Password?</a></p>
         <button class="btn-submit btn-dark" onclick="signupUser()" data-i18n="signupBtn">नया अकाउंट बनाएं (Sign Up)</button>
     </div>
 
@@ -752,6 +754,8 @@
         }
     };
 
+    // NEW: Forgot Password ke liye import (import top-level par kahin bhi chalta hai)
+    import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     // ===== NEW: Last order helpers =====
     function getLastOrder() {
         if (!userOrdersHistory.length) return null;
@@ -894,6 +898,33 @@
             .catch(err => document.getElementById('authError').innerText = err.message);
     };
 
+    // NEW: Forgot Password - email par reset link bhejta hai (User aur Admin dono ke liye)
+    window.forgotPassword = async () => {
+        const email = document.getElementById('authEmail').value.trim();
+        const errEl = document.getElementById('authError');
+        errEl.innerText = '';
+        if (!email) {
+            showToast('Pehle apna Email daalein', 'red');
+            errEl.innerText = 'Email box me apna email likhkar phir "Forgot Password?" dabayein.';
+            document.getElementById('authEmail').focus();
+            return;
+        }
+        try {
+            await sendPasswordResetEmail(auth, email);
+            showToast('Reset link bhej diya gaya - Inbox / Spam check karein', 'green');
+        } catch (err) {
+            if (err.code === 'auth/invalid-email') {
+                showToast('Email sahi nahi hai', 'red');
+                errEl.innerText = 'Email format galat hai.';
+            } else if (err.code === 'auth/too-many-requests') {
+                showToast('Bahut baar try kiya, thodi der baad karein', 'red');
+            } else {
+                showToast('Reset link nahi bheja ja saka', 'red');
+                errEl.innerText = err.message;
+            }
+        }
+    };
+
     window.logoutUser = () => signOut(auth);
 
     onAuthStateChanged(auth, user => {
@@ -928,4 +959,3 @@
 </script>
 </body>
 </html>
-
